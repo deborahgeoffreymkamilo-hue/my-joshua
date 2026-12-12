@@ -24,6 +24,13 @@ button{font:inherit;cursor:pointer}
 .cord-knob{position:absolute;top:78px;left:7px;width:28px;height:28px;display:grid;place-items:center;border:1px solid #e2c27f;border-radius:50%;color:#191612;background:radial-gradient(circle at 35% 30%,#f0d99f,#c9a45c 70%);box-shadow:0 4px 12px #0008;font:700 14px/1 Georgia,serif;transition:top .2s,transform .2s}
 .pull-cord:active .cord-line{height:94px}
 .pull-cord:active .cord-knob{top:88px;transform:rotate(18deg)}
+.cord-label{position:absolute;top:112px;left:0;white-space:nowrap;color:var(--brass-hi);font:700 9px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;text-shadow:0 1px 4px #000a}
+html.fx-day .cord-label{color:#8a6a33;text-shadow:none}
+/* flashlight: the hero starts dark and the pointer is a soft torch */
+.torch{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at var(--tx,50%) var(--ty,45%),transparent 0,transparent 70px,rgba(4,5,6,.55) 140px,rgba(4,5,6,.97) 240px);transition:opacity 1.2s ease}
+.torch-hint{position:absolute;left:0;right:0;bottom:38px;z-index:4;margin:0;text-align:center;color:var(--brass-hi);font:700 11px/1 var(--body);letter-spacing:.28em;text-transform:uppercase;pointer-events:none;animation:breathe 2.6s ease-in-out infinite;transition:opacity .8s ease}
+.hero.lit .torch,.hero.lit .torch-hint{opacity:0}
+.hero .primary{position:relative;z-index:5}
 
 /* hero */
 .hero{min-height:100vh;display:grid;place-items:center;padding:28px;position:relative;background:radial-gradient(ellipse at 50% 0%,#2a3038 0,#14171b 40%,#08090a 85%)}
@@ -77,7 +84,23 @@ button{font:inherit;cursor:pointer}
 .cv-glow::after{right:30%;top:52%;font-size:3cqw;animation-delay:1.3s}
 @keyframes cvTwinkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
 @media(prefers-reduced-motion:reduce){.cv-glow::before,.cv-glow::after{animation:none}}
+.cover{cursor:pointer}
+.fx-cue{position:absolute;padding:7px 12px;border-radius:99px;background:#0b0c0ecc;color:var(--brass-hi);font:700 10px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;pointer-events:none;animation:breathe 2.6s ease-in-out infinite}
 .cover .fx-cue{left:5%;bottom:5%;transform:none;z-index:3}
+/* glass shatter: cracks, falling shards and the surprise screen */
+.cracks{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
+.cracks path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 2px #000a);stroke-dasharray:400;stroke-dashoffset:400;animation:crack .35s ease-out forwards}
+@keyframes crack{to{stroke-dashoffset:0}}
+.cover.broken{visibility:hidden}
+.shard{position:fixed;z-index:50;pointer-events:none;overflow:hidden;will-change:transform}
+.shard .magazine{transform:none!important;margin:0;box-shadow:none}
+.shard::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff40,transparent 40%)}
+.surprise{position:fixed;inset:0;z-index:55;display:grid;place-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 45%,#1d2228f2,#08090af7);color:#f2efe9;opacity:0;transition:opacity .8s ease;cursor:pointer}
+.surprise.on{opacity:1}
+.surprise small{color:var(--brass);font:700 12px/1 var(--body);letter-spacing:.34em;text-transform:uppercase}
+.surprise h3{margin:0;font:500 clamp(52px,10vw,110px)/1 "Great Vibes","Playfair Display",cursive;color:var(--brass-hi)}
+.surprise p{margin:0;font:500 italic clamp(20px,3vw,28px)/1.4 var(--accent)}
+.surprise .spark{position:absolute;color:var(--brass-hi);text-shadow:0 0 10px #e2c27f;animation:cvTwinkle 1.8s ease-in-out infinite}
 .side h2{font:700 clamp(40px,6vw,70px)/.95 var(--head);text-transform:uppercase;margin:0 0 18px}
 .side h2 em{font:500 italic .7em/1.1 var(--accent);text-transform:none;color:var(--brass);display:block;margin-top:8px}
 .side p{color:#bfc5ca}
@@ -205,11 +228,13 @@ html.fx-day .pull-cord{filter:drop-shadow(0 1px 2px #fff8)}
 </head>
 <body>
 <button class="pull-cord" id="pullCord" type="button" aria-label="Pull the string to turn the lights on" aria-pressed="false" title="Pull or tap to toggle the lights">
-  <span class="cord-line" aria-hidden="true"></span><span class="cord-knob" aria-hidden="true">✦</span>
+  <span class="cord-line" aria-hidden="true"></span><span class="cord-knob" aria-hidden="true">✦</span><span class="cord-label" id="cordLabel" aria-hidden="true">Pull for day</span>
 </button>
 <div id="app">
-  <section class="hero">
+  <section class="hero" id="hero">
     <div class="stars"></div>
+    <div class="torch" id="torch" aria-hidden="true"></div>
+    <p class="torch-hint" aria-hidden="true">Move your light to find him ✦</p>
     <div class="envelope">
       <p class="kicker">Special Edition • Just for Joshua</p>
       <h1>Joshua<br>His Day.<br>His Story.</h1>
@@ -221,7 +246,7 @@ html.fx-day .pull-cord{filter:drop-shadow(0 1px 2px #fff8)}
   <section class="section" id="edition">
     <div class="magazine-wrap">
       <!-- Magazine cover: his photo fills it; save the photo in this folder as joshua.jpg -->
-      <article class="magazine cover">
+      <article class="magazine cover" id="cover" role="button" tabindex="0" aria-label="Tap his photo for a surprise">
         <img class="photo" src="joshua.jpg" alt="Joshua in a green suit">
         <div class="cv-glow" aria-hidden="true"></div>
         <div class="cv cv-mast"><span class="cv-name">CHRONICLE</span><span class="cv-issue">EST. 1998 · BIRTHDAY ISSUE</span></div>
@@ -237,6 +262,7 @@ html.fx-day .pull-cord{filter:drop-shadow(0 1px 2px #fff8)}
           <p class="cv-note">Happy 28th birthday,<br>Joshua!</p>
         </div>
         <div class="cv cv-feature"><span>Featuring</span>Joshua</div>
+        <span class="fx-cue" aria-hidden="true">Tap his photo ✦</span>
       </article>
       <div class="side">
         <p class="kicker">The cover story</p>
@@ -254,14 +280,14 @@ html.fx-day .pull-cord{filter:drop-shadow(0 1px 2px #fff8)}
           <button class="primary" id="playBtn">Play ♫</button>
           <a class="track-link" href="https://music.apple.com/us/album/read-all-about-it-pt-iii/1440859230?i=1440860089" target="_blank" rel="noopener noreferrer">Open full song on Apple Music</a>
           <iframe class="apple-player" title="Read All About It, Pt. III by Emeli Sandé on Apple Music" src="https://embed.music.apple.com/us/album/read-all-about-it-pt-iii/1440859230?i=1440860089" loading="lazy" allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" referrerpolicy="no-referrer"></iframe>
-          <audio id="audio" preload="metadata" src="Emeli%20Sand%C3%A9%20-%20Read%20All%20About%20It%20(pt%20III)%20%5BLyrics%20On%20Screen%5D%20(1).mp3"></audio>
+          <audio id="audio" preload="none"></audio>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Page two: a sealed envelope; tapping the seal opens it and the letter comes out line by line -->
-  <section class="memories">
+  <section class="memories" id="pageTwo">
     <div class="section">
       <p class="kicker" style="color:#8a6a33">Page two</p>
       <h2>A letter <em>for you.</em></h2>
@@ -338,7 +364,9 @@ Happy birthday, Joshua. Proud of you, always.`;
   const audio = document.getElementById('audio');
   const playBtn = document.getElementById('playBtn');
   // Use the supplied local track when available; hosted copies fall back to Apple's licensed preview.
-  let usingPreview = false;
+  const isHosted = location.hostname.endsWith('github.io');
+  const localTrackUrl = 'Emeli%20Sand%C3%A9%20-%20Read%20All%20About%20It%20(pt%20III)%20%5BLyrics%20On%20Screen%5D%20(1).mp3';
+  let usingPreview = isHosted;
   const previewUrl = 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f1/28/be/f128bef3-2686-d654-5ba4-40fcb8f26c91/mzaf_2146816867390615077.plus.aac.p.m4a';
   const noSong = () => {
     document.getElementById('trackName').textContent = 'No song yet';
@@ -354,24 +382,65 @@ Happy birthday, Joshua. Proud of you, always.`;
     audio.load();
     document.getElementById('trackSub').textContent = 'Official 30-second preview · Apple Music';
   });
+  audio.src = isHosted ? previewUrl : localTrackUrl;
+  if (isHosted) document.getElementById('trackSub').textContent = 'Official 30-second preview · Apple Music';
   const startMusic = () => audio.play().catch(() => { if (audio.error) noSong(); });
   playBtn.addEventListener('click', () => audio.paused ? startMusic() : audio.pause());
   audio.addEventListener('play', () => { playBtn.textContent = 'Pause ♫'; document.getElementById('disk').classList.add('playing'); });
   audio.addEventListener('pause', () => { playBtn.textContent = 'Play ♫'; document.getElementById('disk').classList.remove('playing'); });
   audio.addEventListener('timeupdate', () => { if (audio.duration > 0) document.getElementById('bar').style.width = `${audio.currentTime / audio.duration * 100}%`; });
 
+  // Flashlight: the hero is dark and the pointer or finger is a soft torch until the button turns the lights on.
+  const hero = document.getElementById('hero');
+  const torch = document.getElementById('torch');
+  const moveTorch = (event) => {
+    const box = hero.getBoundingClientRect();
+    torch.style.setProperty('--tx', `${event.clientX - box.left}px`);
+    torch.style.setProperty('--ty', `${event.clientY - box.top}px`);
+  };
+  hero.addEventListener('pointermove', moveTorch);
+  hero.addEventListener('pointerdown', moveTorch);
+
   document.getElementById('openBtn').addEventListener('click', () => {
+    hero.classList.add('lit');
     document.getElementById('edition').scrollIntoView();
     startMusic();
   });
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // One shared sound engine for the small effects (cord click, glass tinkle, glass ting).
+  let fxAudio;
+  function fxContext() {
+    try {
+      fxAudio = fxAudio || new (window.AudioContext || window.webkitAudioContext)();
+      return fxAudio;
+    } catch (error) { return null; }
+  }
+  function cordClick() {
+    const ctx = fxContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(1800, now);
+    osc.frequency.exponentialRampToValueAtTime(300, now + 0.04);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.07);
+  }
+
   const pullCord = document.getElementById('pullCord');
+  const cordLabel = document.getElementById('cordLabel');
   let cordStartY = null;
   let skipCordClick = false;
   function toggleLights() {
     const isDay = document.documentElement.classList.toggle('fx-day');
+    cordClick();
+    cordLabel.textContent = isDay ? 'Pull for night' : 'Pull for day';
     pullCord.setAttribute('aria-pressed', String(isDay));
     pullCord.setAttribute('aria-label', isDay ? 'Pull the string to turn the lights off' : 'Pull the string to turn the lights on');
   }
@@ -388,6 +457,155 @@ Happy birthday, Joshua. Proud of you, always.`;
   pullCord.addEventListener('click', () => {
     if (skipCordClick) return;
     toggleLights();
+  });
+
+  // Glass shatter: tapping his photo cracks the cover, the shards fall and bounce,
+  // then a surprise screen appears and the page moves on to page two.
+  const cover = document.getElementById('cover');
+  let shattering = false;
+  function tinkle() {
+    const ctx = fxContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    for (let i = 0; i < 14; i += 1) {
+      const start = now + Math.random() * 0.9;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 3000 + Math.random() * 4000;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.05, start + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.25 + Math.random() * 0.3);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.6);
+    }
+  }
+  function drawCracks() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'cracks');
+    svg.setAttribute('viewBox', '0 0 100 150');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    const cx = 50, cy = 55;
+    for (let i = 0; i < 11; i += 1) {
+      const angle = (i / 11) * Math.PI * 2 + Math.random() * 0.4;
+      let x = cx, y = cy, d = `M${cx} ${cy}`;
+      for (let step = 0; step < 4; step += 1) {
+        x += Math.cos(angle + (Math.random() - 0.5) * 0.6) * (12 + Math.random() * 14);
+        y += Math.sin(angle + (Math.random() - 0.5) * 0.6) * (16 + Math.random() * 18);
+        d += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('vector-effect', 'non-scaling-stroke');
+      svg.append(path);
+    }
+    cover.append(svg);
+    return svg;
+  }
+  function dropShards() {
+    const box = cover.getBoundingClientRect();
+    const cols = 4, rows = 6;
+    // A jittered grid of points; each cell becomes two triangle shards.
+    const pts = [];
+    for (let r = 0; r <= rows; r += 1) {
+      pts[r] = [];
+      for (let c = 0; c <= cols; c += 1) {
+        const edgeX = c === 0 || c === cols, edgeY = r === 0 || r === rows;
+        pts[r][c] = [
+          (c / cols) * 100 + (edgeX ? 0 : (Math.random() - 0.5) * 14),
+          (r / rows) * 100 + (edgeY ? 0 : (Math.random() - 0.5) * 9),
+        ];
+      }
+    }
+    const shards = [];
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        const a = pts[r][c], b = pts[r][c + 1], d = pts[r + 1][c], e = pts[r + 1][c + 1];
+        [[a, b, e], [a, e, d]].forEach((tri) => {
+          const shard = document.createElement('div');
+          shard.className = 'shard';
+          Object.assign(shard.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
+          shard.style.clipPath = `polygon(${tri.map(([x, y]) => `${x}% ${y}%`).join(',')})`;
+          const copy = cover.cloneNode(true);
+          ['id', 'role', 'tabindex', 'aria-label'].forEach((name) => copy.removeAttribute(name));
+          copy.setAttribute('aria-hidden', 'true');
+          copy.classList.remove('broken');
+          copy.querySelectorAll('.cracks,.fx-cue').forEach((el) => el.remove());
+          copy.style.width = '100%';
+          shard.append(copy);
+          document.body.append(shard);
+          const centreY = box.top + (box.height * (tri[0][1] + tri[1][1] + tri[2][1])) / 300;
+          shards.push({ el: shard, x: 0, y: 0, rot: 0, vx: (Math.random() - 0.5) * 7, vy: -Math.random() * 5, vr: (Math.random() - 0.5) * 9, floor: innerHeight - centreY - 14 });
+        });
+      }
+    }
+    cover.classList.add('broken');
+    const started = performance.now();
+    return new Promise((resolve) => {
+      const tick = (time) => {
+        const t = time - started;
+        shards.forEach((s) => {
+          s.vy += 0.55;
+          s.x += s.vx; s.y += s.vy; s.rot += s.vr;
+          if (s.y > s.floor) { s.y = s.floor; s.vy *= -0.38; s.vx *= 0.75; s.vr *= 0.6; }
+          s.el.style.transform = `translate(${s.x}px,${s.y}px) rotate(${s.rot}deg)`;
+          if (t > 2000) s.el.style.opacity = String(Math.max(0, 1 - (t - 2000) / 600));
+        });
+        if (t < 2600) requestAnimationFrame(tick);
+        else { shards.forEach((s) => s.el.remove()); resolve(); }
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+  function showSurprise() {
+    return new Promise((resolve) => {
+      const screen = document.createElement('div');
+      screen.className = 'surprise';
+      screen.setAttribute('role', 'dialog');
+      screen.setAttribute('aria-label', 'Happy Birthday, Joshua');
+      screen.innerHTML = '<small>✦ A little surprise ✦</small><h3>Happy Birthday, Joshua</h3><p>Here\'s to you, today and always.</p>';
+      for (let i = 0; i < 18; i += 1) {
+        const spark = document.createElement('span');
+        spark.className = 'spark';
+        spark.textContent = i % 2 ? '✦' : '✧';
+        spark.style.left = `${Math.random() * 100}%`;
+        spark.style.top = `${Math.random() * 100}%`;
+        spark.style.fontSize = `${10 + Math.random() * 18}px`;
+        spark.style.animationDelay = `${Math.random() * 1.8}s`;
+        screen.append(spark);
+      }
+      document.body.append(screen);
+      requestAnimationFrame(() => screen.classList.add('on'));
+      let closed = false;
+      const close = () => {
+        if (closed) return;
+        closed = true;
+        screen.classList.remove('on');
+        setTimeout(() => { screen.remove(); resolve(); }, 800);
+      };
+      screen.addEventListener('click', close);
+      setTimeout(close, 4200);
+    });
+  }
+  async function shatter() {
+    if (shattering) return;
+    shattering = true;
+    if (!reduce) {
+      tinkle();
+      const cracks = drawCracks();
+      await new Promise((done) => setTimeout(done, 450));
+      await dropShards();
+      cracks.remove();
+    }
+    await showSurprise();
+    cover.classList.remove('broken');
+    document.getElementById('pageTwo').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    shattering = false;
+  }
+  cover.addEventListener('click', shatter);
+  cover.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); shatter(); }
   });
 
   // Page two: tap the seal → it breaks, the flap opens, the letter slides up,

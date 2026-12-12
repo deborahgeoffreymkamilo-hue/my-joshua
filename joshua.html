@@ -154,8 +154,8 @@ html.fx-day .cord-label{color:#8a6a33;text-shadow:none}
 .env-seal{position:absolute;left:50%;top:64%;z-index:5;width:clamp(56px,13%,74px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ecd093,var(--brass) 52%,#8a6a33);color:#3b2a10;font:500 italic 30px/1 var(--accent);box-shadow:0 6px 14px #0005,inset 0 0 0 4px #00000014;animation:sealPulse 2.4s ease-in-out infinite;transition:transform .4s ease,opacity .4s ease}
 @keyframes sealPulse{50%{box-shadow:0 6px 14px #0005,inset 0 0 0 4px #00000014,0 0 0 10px #c9a45c33}}
 /* roses and petals spilling out of the envelope */
-.rose,.petal-r{position:fixed;z-index:46;pointer-events:none;will-change:transform,opacity}
-.rose{font-size:30px;line-height:1;filter:drop-shadow(0 6px 8px #0005)}
+.rose,.petal-r{position:fixed;z-index:46;pointer-events:none}
+.rose{font-size:30px;line-height:1}
 .rose img{display:block;width:100%;height:auto}
 .rose.real{width:var(--size,60px)}
 /* each petal is a little petal-shaped window onto the real rose photo */
@@ -540,30 +540,47 @@ Happy birthday, Joshua. Proud of you, always.`;
         ];
       }
     }
+    // Everything is drawn on ONE canvas (no copies of the cover), which keeps
+    // memory tiny so iPhones don't close the page.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = box.width, h = box.height;
+    // 1) Paint a small picture of the cover once: his photo, the cream top fade and the masthead.
+    const art = document.createElement('canvas');
+    art.width = Math.round(w * dpr); art.height = Math.round(h * dpr);
+    const actx = art.getContext('2d');
+    actx.scale(dpr, dpr);
+    const photoEl = cover.querySelector('.photo');
+    actx.fillStyle = '#e9e4da';
+    actx.fillRect(0, 0, w, h);
+    try {
+      const iw = photoEl.naturalWidth, ih = photoEl.naturalHeight;
+      const scale = Math.max(w / iw, h / ih);
+      actx.drawImage(photoEl, (w - iw * scale) / 2, 0, iw * scale, ih * scale); // object-position: center top
+    } catch (error) { /* keep the plain cream card */ }
+    const fade = actx.createLinearGradient(0, 0, 0, h * 0.3);
+    fade.addColorStop(0, 'rgba(243,238,228,.92)');
+    fade.addColorStop(1, 'rgba(243,238,228,0)');
+    actx.fillStyle = fade;
+    actx.fillRect(0, 0, w, h * 0.3);
+    actx.fillStyle = '#101315';
+    actx.textAlign = 'center';
+    actx.font = `500 ${Math.round(w * 0.155)}px "Bodoni Moda", Didot, Georgia, serif`;
+    actx.fillText('CHRONICLE', w / 2, h * 0.025 + w * 0.14);
+    // 2) One full-screen canvas that the falling pieces are drawn on.
+    const stage = document.createElement('canvas');
+    stage.className = 'shard';
+    Object.assign(stage.style, { left: '0px', top: '0px', width: '100vw', height: '100vh' });
+    stage.width = Math.round(innerWidth * dpr); stage.height = Math.round(innerHeight * dpr);
+    document.body.append(stage);
+    const ctx = stage.getContext('2d');
     const shards = [];
     for (let r = 0; r < rows; r += 1) {
       for (let c = 0; c < cols; c += 1) {
         const a = pts[r][c], b = pts[r][c + 1], d = pts[r + 1][c], e = pts[r + 1][c + 1];
         [[a, b, e], [a, e, d]].forEach((tri) => {
-          // Each piece is only as big as its own triangle (not the whole cover),
-          // which keeps memory low enough for phones.
-          const px = tri.map(([x, y]) => [(x / 100) * box.width, (y / 100) * box.height]);
-          const minX = Math.min(...px.map((p) => p[0])), maxX = Math.max(...px.map((p) => p[0]));
-          const minY = Math.min(...px.map((p) => p[1])), maxY = Math.max(...px.map((p) => p[1]));
-          const shard = document.createElement('div');
-          shard.className = 'shard';
-          Object.assign(shard.style, { left: `${box.left + minX}px`, top: `${box.top + minY}px`, width: `${Math.ceil(maxX - minX)}px`, height: `${Math.ceil(maxY - minY)}px` });
-          shard.style.clipPath = `polygon(${px.map(([x, y]) => `${(x - minX).toFixed(1)}px ${(y - minY).toFixed(1)}px`).join(',')})`;
-          const copy = cover.cloneNode(true);
-          ['id', 'role', 'tabindex', 'aria-label'].forEach((name) => copy.removeAttribute(name));
-          copy.setAttribute('aria-hidden', 'true');
-          copy.classList.remove('broken');
-          copy.querySelectorAll('.cracks,.fx-cue,.cv-glow').forEach((el) => el.remove());
-          Object.assign(copy.style, { position: 'absolute', left: `${-minX}px`, top: `${-minY}px`, width: `${box.width}px` });
-          shard.append(copy);
-          document.body.append(shard);
-          const centreY = box.top + (box.height * (tri[0][1] + tri[1][1] + tri[2][1])) / 300;
-          shards.push({ el: shard, x: 0, y: 0, rot: 0, vx: (Math.random() - 0.5) * 7, vy: -Math.random() * 5, vr: (Math.random() - 0.5) * 9, floor: innerHeight - centreY - 14 });
+          const px = tri.map(([x, y]) => [(x / 100) * w, (y / 100) * h]);
+          const cx = (px[0][0] + px[1][0] + px[2][0]) / 3, cy = (px[0][1] + px[1][1] + px[2][1]) / 3;
+          shards.push({ px, cx, cy, x: 0, y: 0, rot: 0, vx: (Math.random() - 0.5) * 7, vy: -Math.random() * 5, vr: (Math.random() - 0.5) * 0.16, floor: innerHeight - (box.top + cy) - 14 });
         });
       }
     }
@@ -572,15 +589,33 @@ Happy birthday, Joshua. Proud of you, always.`;
     return new Promise((resolve) => {
       const tick = (time) => {
         const t = time - started;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        ctx.globalAlpha = t > 2000 ? Math.max(0, 1 - (t - 2000) / 600) : 1;
         shards.forEach((s) => {
           s.vy += 0.55;
           s.x += s.vx; s.y += s.vy; s.rot += s.vr;
           if (s.y > s.floor) { s.y = s.floor; s.vy *= -0.38; s.vx *= 0.75; s.vr *= 0.6; }
-          s.el.style.transform = `translate(${s.x}px,${s.y}px) rotate(${s.rot}deg)`;
-          if (t > 2000) s.el.style.opacity = String(Math.max(0, 1 - (t - 2000) / 600));
+          ctx.save();
+          ctx.translate(box.left + s.cx + s.x, box.top + s.cy + s.y);
+          ctx.rotate(s.rot);
+          ctx.translate(-s.cx, -s.cy);
+          ctx.beginPath();
+          ctx.moveTo(s.px[0][0], s.px[0][1]);
+          ctx.lineTo(s.px[1][0], s.px[1][1]);
+          ctx.lineTo(s.px[2][0], s.px[2][1]);
+          ctx.closePath();
+          ctx.save();
+          ctx.clip();
+          ctx.drawImage(art, 0, 0, w, h);
+          ctx.restore();
+          ctx.strokeStyle = 'rgba(255,255,255,.55)'; // a glassy edge on every piece
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
         });
         if (t < 2600) requestAnimationFrame(tick);
-        else { shards.forEach((s) => s.el.remove()); resolve(); }
+        else { stage.remove(); resolve(); }
       };
       requestAnimationFrame(tick);
     });
@@ -673,12 +708,15 @@ Happy birthday, Joshua. Proud of you, always.`;
       const img = new Image();
       img.onload = () => {
         const [sx, sy, sw, sh] = crop || [0, 0, img.naturalWidth, img.naturalHeight];
+        // The roses are shown at most ~80px wide, so a 200px cut-out is plenty and keeps memory low.
+        const fit = Math.min(1, 200 / Math.max(sw, sh));
+        const dw = Math.round(sw * fit), dh = Math.round(sh * fit);
         const canvas = document.createElement('canvas');
-        canvas.width = sw; canvas.height = sh;
+        canvas.width = dw; canvas.height = dh;
         const ctx = canvas.getContext('2d');
-        if (flip) { ctx.translate(sw, 0); ctx.scale(-1, 1); }
-        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-        const data = ctx.getImageData(0, 0, sw, sh);
+        if (flip) { ctx.translate(dw, 0); ctx.scale(-1, 1); }
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+        const data = ctx.getImageData(0, 0, dw, dh);
         const px = data.data;
         for (let i = 0; i < px.length; i += 4) px[i + 3] = Math.round(255 * Math.max(0, Math.min(1, keep(px[i], px[i + 1], px[i + 2]))));
         ctx.putImageData(data, 0, 0);
@@ -697,7 +735,8 @@ Happy birthday, Joshua. Proud of you, always.`;
   function spillRoses() {
     if (reduce) return;
     const box = envelope.getBoundingClientRect();
-    for (let i = 0; i < 42; i += 1) {
+    const count = innerWidth < 700 ? 24 : 42; // fewer pieces on phones
+    for (let i = 0; i < count; i += 1) {
       const isRose = i % 3 === 0;
       const piece = document.createElement('span');
       piece.className = isRose ? 'rose' : 'petal-r';

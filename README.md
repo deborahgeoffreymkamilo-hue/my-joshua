@@ -1,6 +1,6 @@
 # Joshua's Birthday Edition
 
-A responsive birthday magazine made for Joshua, with a cover story, a sealed letter, celebratory effects, and a vinyl-style music player. It is a static site with no build step or dependencies.
+A responsive birthday magazine made for Joshua, with a cover story, a sealed letter, celebratory effects, a pull-cord day/night switch, and a vinyl-style music player. It is a static site with no build step or dependencies.
 
 ## Open the page
 
@@ -8,7 +8,7 @@ Open `index.html` in a browser. It redirects to `joshua.html`, which is also ava
 
 ## Music
 
-The supplied MP3 plays when the page is opened locally. It is intentionally excluded from Git because it is a commercial recording. When hosted, the player falls back to Apple's official 30-second preview and links to the full song on Apple Music.
+The supplied MP3 plays when the page is opened locally. It is intentionally excluded from Git because it is a commercial recording. The hosted page includes Apple's official music player, an official preview fallback, and a link to the full song.
 
 ## Publish with GitHub Pages
 

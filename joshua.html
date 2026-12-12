@@ -18,6 +18,12 @@ button{font:inherit;cursor:pointer}
 .primary{border:0;border-radius:2px;background:var(--brass);color:var(--ink);padding:16px 28px;font:700 13px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;box-shadow:0 14px 40px #000a;transition:background .2s,transform .2s}
 .primary:hover{background:var(--brass-hi);transform:translateY(-2px)}
 .primary:focus-visible,.photo:focus-visible{outline:2px solid var(--brass-hi);outline-offset:4px}
+.pull-cord{position:fixed;top:0;left:20px;z-index:60;width:42px;height:122px;padding:0;border:0;background:transparent;touch-action:pan-y}
+.pull-cord:focus-visible{outline:2px solid var(--brass-hi);outline-offset:3px}
+.cord-line{position:absolute;top:0;left:20px;width:2px;height:84px;background:linear-gradient(#c9a45c,#e2c27f);box-shadow:0 0 8px #c9a45c66;transition:height .2s}
+.cord-knob{position:absolute;top:78px;left:7px;width:28px;height:28px;display:grid;place-items:center;border:1px solid #e2c27f;border-radius:50%;color:#191612;background:radial-gradient(circle at 35% 30%,#f0d99f,#c9a45c 70%);box-shadow:0 4px 12px #0008;font:700 14px/1 Georgia,serif;transition:top .2s,transform .2s}
+.pull-cord:active .cord-line{height:94px}
+.pull-cord:active .cord-knob{top:88px;transform:rotate(18deg)}
 
 /* hero */
 .hero{min-height:100vh;display:grid;place-items:center;padding:28px;position:relative;background:radial-gradient(ellipse at 50% 0%,#2a3038 0,#14171b 40%,#08090a 85%)}
@@ -96,6 +102,7 @@ button{font:inherit;cursor:pointer}
 .progress{height:4px;background:var(--iron);margin:16px 0 20px;overflow:hidden}
 .bar{height:100%;width:0;background:var(--brass)}
 .track-link{display:inline-block;margin-top:16px;color:var(--brass-hi);font:600 11px/1.4 var(--body);letter-spacing:.08em;text-decoration:underline;text-underline-offset:4px}
+.apple-player{display:block;width:100%;height:175px;margin:16px auto 0;border:0;background:#fff}
 
 /* page two: the envelope */
 .memories{background:radial-gradient(ellipse at 50% 30%,#f4f0e8,var(--paper) 70%);color:var(--ink);text-align:center}
@@ -178,6 +185,15 @@ html.fx-day .traits h2{color:#1c1714}
 html.fx-day .traits .card{background:#fffaf3;color:#1c1714}
 html.fx-day .traits .card span{color:#5b4f46}
 html.fx-day .deck{background:linear-gradient(145deg,#3a3f45,#24282d)}
+html.fx-day body{background:#e8e4dc;color:#1c1714}
+html.fx-day .hero{background:radial-gradient(ellipse at 50% 0%,#fffaf0 0,#e9e1d5 48%,#d7cfc3 100%)}
+html.fx-day .stars{opacity:.12}
+html.fx-day .hero p,html.fx-day .side p{color:#554b43}
+html.fx-day .side h2{color:#1c1714}
+html.fx-day .player{border-color:#c9a45c;background:linear-gradient(160deg,#fffaf2,#e6ddd0)}
+html.fx-day .now span{color:#655b50}
+html.fx-day .footer{color:#655b50}
+html.fx-day .pull-cord{filter:drop-shadow(0 1px 2px #fff8)}
 .footer{padding:40px 20px;text-align:center;color:#6c747b;font:700 11px/1 var(--body);letter-spacing:.24em;text-transform:uppercase}
 .confetti{position:fixed;top:-15px;width:7px;height:16px;z-index:30;pointer-events:none;animation:fall 2.6s linear forwards}
 @keyframes fall{to{transform:translate3d(var(--x),110vh,0) rotate(720deg)}}
@@ -188,6 +204,9 @@ html.fx-day .deck{background:linear-gradient(145deg,#3a3f45,#24282d)}
 </style>
 </head>
 <body>
+<button class="pull-cord" id="pullCord" type="button" aria-label="Pull the string to turn the lights on" aria-pressed="false" title="Pull or tap to toggle the lights">
+  <span class="cord-line" aria-hidden="true"></span><span class="cord-knob" aria-hidden="true">✦</span>
+</button>
 <div id="app">
   <section class="hero">
     <div class="stars"></div>
@@ -234,6 +253,7 @@ html.fx-day .deck{background:linear-gradient(145deg,#3a3f45,#24282d)}
           <div class="progress"><div class="bar" id="bar"></div></div>
           <button class="primary" id="playBtn">Play ♫</button>
           <a class="track-link" href="https://music.apple.com/us/album/read-all-about-it-pt-iii/1440859230?i=1440860089" target="_blank" rel="noopener noreferrer">Open full song on Apple Music</a>
+          <iframe class="apple-player" title="Read All About It, Pt. III by Emeli Sandé on Apple Music" src="https://embed.music.apple.com/us/album/read-all-about-it-pt-iii/1440859230?i=1440860089" loading="lazy" allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" referrerpolicy="no-referrer"></iframe>
           <audio id="audio" preload="metadata" src="Emeli%20Sand%C3%A9%20-%20Read%20All%20About%20It%20(pt%20III)%20%5BLyrics%20On%20Screen%5D%20(1).mp3"></audio>
         </div>
       </div>
@@ -346,6 +366,29 @@ Happy birthday, Joshua. Proud of you, always.`;
   });
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const pullCord = document.getElementById('pullCord');
+  let cordStartY = null;
+  let skipCordClick = false;
+  function toggleLights() {
+    const isDay = document.documentElement.classList.toggle('fx-day');
+    pullCord.setAttribute('aria-pressed', String(isDay));
+    pullCord.setAttribute('aria-label', isDay ? 'Pull the string to turn the lights off' : 'Pull the string to turn the lights on');
+  }
+  pullCord.addEventListener('pointerdown', (event) => { cordStartY = event.clientY; });
+  pullCord.addEventListener('pointerup', (event) => {
+    if (cordStartY !== null && event.clientY - cordStartY > 12) {
+      skipCordClick = true;
+      toggleLights();
+      window.setTimeout(() => { skipCordClick = false; }, 0);
+    }
+    cordStartY = null;
+  });
+  pullCord.addEventListener('pointercancel', () => { cordStartY = null; });
+  pullCord.addEventListener('click', () => {
+    if (skipCordClick) return;
+    toggleLights();
+  });
 
   // Page two: tap the seal → it breaks, the flap opens, the letter slides up,
   // then the full letter appears and its lines drop in one after another.

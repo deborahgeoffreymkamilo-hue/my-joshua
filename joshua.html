@@ -85,8 +85,11 @@ html.fx-day .cord-label{color:#8a6a33;text-shadow:none}
 @keyframes cvTwinkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
 @media(prefers-reduced-motion:reduce){.cv-glow::before,.cv-glow::after{animation:none}}
 .cover{cursor:pointer}
-.fx-cue{position:absolute;padding:7px 12px;border-radius:99px;background:#0b0c0ecc;color:var(--brass-hi);font:700 10px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;pointer-events:none;animation:breathe 2.6s ease-in-out infinite}
-.cover .fx-cue{left:5%;bottom:5%;transform:none;z-index:3}
+/* "Tap his photo": a bright gold badge that blinks and glows so nobody misses it */
+.fx-cue{position:absolute;padding:10px 16px;border-radius:99px;background:var(--brass-hi);color:var(--ink);border:2px solid #fff6dc;font:800 12px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;pointer-events:none;box-shadow:0 0 0 0 #e2c27fcc,0 6px 18px #0009;animation:cueBlink 1.1s ease-in-out infinite}
+@keyframes cueBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 #e2c27fcc,0 6px 18px #0009}50%{opacity:.35;box-shadow:0 0 0 12px #e2c27f00,0 6px 18px #0009}}
+.cover .fx-cue{left:50%;top:60%;transform:translateX(-50%);z-index:3}
+@media(prefers-reduced-motion:reduce){.fx-cue{animation:none}}
 /* glass shatter: cracks, falling shards and the surprise screen */
 .cracks{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
 .cracks path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 2px #000a);stroke-dasharray:400;stroke-dashoffset:400;animation:crack .35s ease-out forwards}
@@ -100,6 +103,9 @@ html.fx-day .cord-label{color:#8a6a33;text-shadow:none}
 .surprise small{color:var(--brass);font:700 12px/1 var(--body);letter-spacing:.34em;text-transform:uppercase}
 .surprise h3{margin:0;font:500 clamp(52px,10vw,110px)/1 "Great Vibes","Playfair Display",cursive;color:var(--brass-hi)}
 .surprise p{margin:0;font:500 italic clamp(20px,3vw,28px)/1.4 var(--accent)}
+.surprise .tap-on{justify-self:center;margin-top:22px;padding:12px 22px;border:1px solid var(--brass);border-radius:99px;background:transparent;color:var(--brass-hi);font:700 12px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;opacity:0;animation:tapIn .6s ease 1.2s forwards,cueBlink 1.4s ease-in-out 1.8s infinite}
+@keyframes tapIn{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.surprise .tap-on{opacity:1;animation:none}}
 .surprise .spark{position:absolute;color:var(--brass-hi);text-shadow:0 0 10px #e2c27f;animation:cvTwinkle 1.8s ease-in-out infinite}
 .side h2{font:700 clamp(40px,6vw,70px)/.95 var(--head);text-transform:uppercase;margin:0 0 18px}
 .side h2 em{font:500 italic .7em/1.1 var(--accent);text-transform:none;color:var(--brass);display:block;margin-top:8px}
@@ -381,10 +387,18 @@ Happy birthday, Joshua. Proud of you, always.`;
     audio.src = previewUrl;
     audio.load();
     document.getElementById('trackSub').textContent = 'Official 30-second preview · Apple Music';
+    // If the song was asked to play, keep playing with the preview instead of going silent.
+    if (wantMusic) audio.play().catch(() => {});
   });
+  // Load the song early so it starts the moment the edition is opened.
+  audio.preload = 'auto';
   audio.src = isHosted ? previewUrl : localTrackUrl;
   if (isHosted) document.getElementById('trackSub').textContent = 'Official 30-second preview · Apple Music';
-  const startMusic = () => audio.play().catch(() => { if (audio.error) noSong(); });
+  let wantMusic = false;
+  const startMusic = () => {
+    wantMusic = true;
+    return audio.play().catch(() => { if (usingPreview && audio.error) noSong(); });
+  };
   playBtn.addEventListener('click', () => audio.paused ? startMusic() : audio.pause());
   audio.addEventListener('play', () => { playBtn.textContent = 'Pause ♫'; document.getElementById('disk').classList.add('playing'); });
   audio.addEventListener('pause', () => { playBtn.textContent = 'Play ♫'; document.getElementById('disk').classList.remove('playing'); });
@@ -402,9 +416,9 @@ Happy birthday, Joshua. Proud of you, always.`;
   hero.addEventListener('pointerdown', moveTorch);
 
   document.getElementById('openBtn').addEventListener('click', () => {
+    startMusic(); // start the song first, straight from the tap, so the browser allows it
     hero.classList.add('lit');
     document.getElementById('edition').scrollIntoView();
-    startMusic();
   });
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -564,7 +578,7 @@ Happy birthday, Joshua. Proud of you, always.`;
       screen.className = 'surprise';
       screen.setAttribute('role', 'dialog');
       screen.setAttribute('aria-label', 'Happy Birthday, Joshua');
-      screen.innerHTML = '<small>✦ A little surprise ✦</small><h3>Happy Birthday, Joshua</h3><p>Here\'s to you, today and always.</p>';
+      screen.innerHTML = '<small>✦ A little surprise ✦</small><h3>Happy Birthday, Joshua</h3><p>Here\'s to you, today and always.</p><button type="button" class="tap-on">Tap to continue ✦</button>';
       for (let i = 0; i < 18; i += 1) {
         const spark = document.createElement('span');
         spark.className = 'spark';
@@ -584,8 +598,11 @@ Happy birthday, Joshua. Proud of you, always.`;
         screen.classList.remove('on');
         setTimeout(() => { screen.remove(); resolve(); }, 800);
       };
+      // Stay until he taps, so he has time to read it.
       screen.addEventListener('click', close);
-      setTimeout(close, 4200);
+      const tapOn = screen.querySelector('.tap-on');
+      setTimeout(() => tapOn.focus({ preventScroll: true }), 900);
+      tapOn.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
     });
   }
   async function shatter() {

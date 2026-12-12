@@ -1,0 +1,20 @@
+# Joshua's Birthday Edition
+
+A responsive birthday magazine made for Joshua, with a cover story, a sealed letter, celebratory effects, and a vinyl-style music player. It is a static site with no build step or dependencies.
+
+## Open the page
+
+Open `index.html` in a browser. It redirects to `joshua.html`, which is also available directly.
+
+## Music
+
+The supplied MP3 plays when the page is opened locally. It is intentionally excluded from Git because it is a commercial recording. When hosted, the player falls back to Apple's official 30-second preview and links to the full song on Apple Music.
+
+## Publish with GitHub Pages
+
+In the repository's **Settings → Pages**, select the `main` branch and `/ (root)` as the publishing source. The page will then be available at `https://deborahgeoffreymkamilo-hue.github.io/my-joshua/`.
+
+## Photo credits
+
+- `toast.jpg`: Pexels photo 5834736, free to use under the Pexels license: https://www.pexels.com/photo/close-up-shot-of-hands-having-a-toast-using-a-glass-of-champagne-5834736/
+- `rose.jpg`: "Red Rose" by maticsteve, CC BY 4.0, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Red_Rose_-_Flickr_-_maticsteve.jpg

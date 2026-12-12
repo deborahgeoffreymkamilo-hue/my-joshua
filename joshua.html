@@ -100,7 +100,7 @@ html.fx-day .cord-label{color:#8a6a33;text-shadow:none}
 .cracks path{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 2px #000a);stroke-dasharray:400;stroke-dashoffset:400;animation:crack .35s ease-out forwards}
 @keyframes crack{to{stroke-dashoffset:0}}
 .cover.broken{visibility:hidden}
-.shard{position:fixed;z-index:50;pointer-events:none;overflow:hidden;will-change:transform}
+.shard{position:fixed;z-index:50;pointer-events:none;overflow:hidden}
 .shard .magazine{transform:none!important;margin:0;box-shadow:none}
 .shard::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff40,transparent 40%)}
 .surprise{position:fixed;inset:0;z-index:55;display:grid;place-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 45%,#1d2228f2,#08090af7);color:#f2efe9;opacity:0;transition:opacity .8s ease;cursor:pointer}
@@ -290,7 +290,7 @@ html.fx-day .pull-cord{filter:drop-shadow(0 1px 2px #fff8)}
           <div class="progress"><div class="bar" id="bar"></div></div>
           <button class="primary" id="playBtn">Play ♫</button>
           <a class="track-link" href="https://music.apple.com/us/album/read-all-about-it-pt-iii/1440859230?i=1440860089" target="_blank" rel="noopener noreferrer">Open full song on Apple Music</a>
-          <iframe class="apple-player" title="Read All About It, Pt. III by Emeli Sandé on Apple Music" src="https://embed.music.apple.com/us/album/read-all-about-it-pt-iii/1440859230?i=1440860089" loading="lazy" allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" referrerpolicy="no-referrer"></iframe>
+
           <audio id="audio" preload="none"></audio>
         </div>
       </div>
@@ -525,7 +525,9 @@ Happy birthday, Joshua. Proud of you, always.`;
   }
   function dropShards() {
     const box = cover.getBoundingClientRect();
-    const cols = 4, rows = 6;
+    // Fewer pieces on phones, so the effect stays light on memory.
+    const small = innerWidth < 700;
+    const cols = small ? 3 : 4, rows = small ? 5 : 6;
     // A jittered grid of points; each cell becomes two triangle shards.
     const pts = [];
     for (let r = 0; r <= rows; r += 1) {
@@ -543,16 +545,21 @@ Happy birthday, Joshua. Proud of you, always.`;
       for (let c = 0; c < cols; c += 1) {
         const a = pts[r][c], b = pts[r][c + 1], d = pts[r + 1][c], e = pts[r + 1][c + 1];
         [[a, b, e], [a, e, d]].forEach((tri) => {
+          // Each piece is only as big as its own triangle (not the whole cover),
+          // which keeps memory low enough for phones.
+          const px = tri.map(([x, y]) => [(x / 100) * box.width, (y / 100) * box.height]);
+          const minX = Math.min(...px.map((p) => p[0])), maxX = Math.max(...px.map((p) => p[0]));
+          const minY = Math.min(...px.map((p) => p[1])), maxY = Math.max(...px.map((p) => p[1]));
           const shard = document.createElement('div');
           shard.className = 'shard';
-          Object.assign(shard.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
-          shard.style.clipPath = `polygon(${tri.map(([x, y]) => `${x}% ${y}%`).join(',')})`;
+          Object.assign(shard.style, { left: `${box.left + minX}px`, top: `${box.top + minY}px`, width: `${Math.ceil(maxX - minX)}px`, height: `${Math.ceil(maxY - minY)}px` });
+          shard.style.clipPath = `polygon(${px.map(([x, y]) => `${(x - minX).toFixed(1)}px ${(y - minY).toFixed(1)}px`).join(',')})`;
           const copy = cover.cloneNode(true);
           ['id', 'role', 'tabindex', 'aria-label'].forEach((name) => copy.removeAttribute(name));
           copy.setAttribute('aria-hidden', 'true');
           copy.classList.remove('broken');
-          copy.querySelectorAll('.cracks,.fx-cue').forEach((el) => el.remove());
-          copy.style.width = '100%';
+          copy.querySelectorAll('.cracks,.fx-cue,.cv-glow').forEach((el) => el.remove());
+          Object.assign(copy.style, { position: 'absolute', left: `${-minX}px`, top: `${-minY}px`, width: `${box.width}px` });
           shard.append(copy);
           document.body.append(shard);
           const centreY = box.top + (box.height * (tri[0][1] + tri[1][1] + tri[2][1])) / 300;

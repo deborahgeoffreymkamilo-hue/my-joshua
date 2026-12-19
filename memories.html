@@ -225,7 +225,7 @@ body.ended{--tint:#000}
 .lantern:nth-child(2){left:8%;--rot:-8deg}.lantern:nth-child(3){left:38%;--rot:5deg;animation-delay:.6s!important}.lantern:nth-child(4){left:64%;--rot:-3deg;animation-delay:1.1s!important}
 @keyframes lantern{0%{opacity:0;transform:translateY(0) rotate(var(--rot))}20%{opacity:.95}80%{opacity:.8}100%{opacity:0;transform:translateY(-118vh) rotate(calc(var(--rot) * -1))}}
 .reveal-line{position:relative;margin:0;font:400 clamp(40px,11vw,76px)/1.1 var(--hand);color:var(--gold-hi);text-shadow:0 0 30px #d8ab4e88;opacity:0}
-.intro.revealing .reveal-line{animation:rise 2s 1s var(--ease) forwards}
+.intro.revealing .reveal-line{animation:rise 1.6s .3s var(--ease) forwards}
 .reveal-sub{display:block;margin-top:14px;font:italic 500 clamp(17px,4.4vw,22px)/1.4 var(--display);color:#ecdcd4}
 
 /* rain that gets heavier as the book goes on */
@@ -654,7 +654,7 @@ body.ended{--tint:#000}
     setTimeout(() => bin.classList.add('open'), 1350);
     setTimeout(() => { sheet.style.visibility = 'hidden'; bin.classList.remove('open'); bin.classList.add('bump'); noise(.25, 'lowpass', 500, .3); ping(180, 0, .08); }, 2300);
     setTimeout(() => intro.classList.add('revealing'), 2500);
-    revealTimer = setTimeout(showBook, 8200);
+    revealTimer = setTimeout(showBook, 5400);
     $('#reveal').addEventListener('click', () => { clearTimeout(revealTimer); showBook(); }, { once: true });
   }
   let revealTimer;

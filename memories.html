@@ -32,7 +32,30 @@ body.ended{--tint:#000}
 .grain{position:fixed;inset:-50%;pointer-events:none;opacity:.07;background-image:radial-gradient(#fff 1px,transparent 1.2px);background-size:3px 3px;mix-blend-mode:overlay}
 
 /* ===== Opening: the silk drape ===== */
-.intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,#2a1218,#0d0a0c 75%);transition:opacity 1.4s ease,visibility 1.4s}
+.intro{position:fixed;inset:0;z-index:20;text-align:center;background:#070506;transition:opacity 1.2s ease,visibility 1.2s;overflow:hidden}
+.sheet{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,#2a1218,#0d0a0c 75%);transform-origin:50% 50%;touch-action:none}
+.sheet::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,#0000 49.6%,#0007 50%,#fff2 50.4%,#0000 51%),linear-gradient(0deg,#0000 49.6%,#0007 50%,#fff2 50.4%,#0000 51%),conic-gradient(from 20deg at 30% 40%,#fff1,#0003,#fff1,#0002,#fff1),conic-gradient(from 80deg at 70% 65%,#0003,#fff1,#0002,#fff1,#0003)}
+.intro.folding .sheet{animation:foldAway 2.3s cubic-bezier(.5,0,.4,1) forwards}
+.intro.folding .sheet::after{animation:creases 2.3s ease forwards}
+@keyframes foldAway{
+  0%{transform:none;border-radius:0}
+  20%{transform:perspective(1400px) scale(1,.5) rotateX(28deg);border-radius:4px}
+  38%{transform:perspective(1400px) scale(.5,.5) rotateY(-24deg);border-radius:8px}
+  56%{transform:scale(.17) rotate(35deg);border-radius:38% 45% 40% 48%}
+  78%{transform:translate(calc(var(--bx) * .55),calc(var(--by) * .2 - 26vh)) scale(.1) rotate(280deg);border-radius:50%}
+  100%{transform:translate(var(--bx),var(--by)) scale(.05) rotate(560deg);border-radius:50%}}
+@keyframes creases{20%{opacity:.5}56%,100%{opacity:1}}
+.intro.folding .skip{visibility:hidden}
+.bin{position:absolute;left:50%;bottom:max(34px,env(safe-area-inset-bottom));width:76px;height:92px;transform:translate(-50%,160%);opacity:0;transition:transform .8s var(--ease),opacity .5s;pointer-events:none}
+.intro.folding .bin{transform:translate(-50%,0);opacity:1}
+.bin svg{width:100%;height:100%;overflow:visible}
+.bin .lid{transform-origin:10px 20px;transition:transform .35s ease}
+.bin.open .lid{transform:rotate(-38deg)}
+.bin.bump{animation:bump .45s ease}
+@keyframes bump{30%{transform:translate(-50%,6px) scale(1.04,.94)}60%{transform:translate(-50%,-3px)}}
+.swipe-cue{margin:16px 0 0!important;font:600 10px/1 var(--body)!important;letter-spacing:.3em;text-transform:uppercase;color:#bfa39d!important;opacity:0;animation:rise 1s 2.8s var(--ease) forwards!important}
+.swipe-cue i{display:inline-block;font-style:normal;animation:nudge 1.6s 3.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(-6px)}}
 .intro.gone{opacity:0;visibility:hidden;pointer-events:none}
 #silk{position:absolute;inset:0;width:100%;height:100%;display:block}
 .intro-copy{position:relative;max-width:560px;transition:opacity .9s ease,transform 1.2s var(--ease),filter .9s}
@@ -45,7 +68,7 @@ body.ended{--tint:#000}
 .pull{position:relative;border:1px solid #d9b3b066;background:linear-gradient(135deg,#ffffff14,#ffffff05);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--silk-hi);padding:15px 30px;border-radius:999px;font:600 12px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;opacity:0;animation:rise 1.2s 2.3s var(--ease) forwards,breathe 3s 3.5s ease-in-out infinite}
 .pull:hover{background:#ffffff1f}
 @keyframes breathe{50%{box-shadow:0 0 0 10px #d9b3b014,0 0 40px #d9b3b044}}
-.skip{position:absolute;bottom:22px;left:0;right:0;margin:auto;width:max-content;border:0;background:none;color:#a8918b;font:500 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;opacity:0;animation:rise 1s 3s forwards}
+.skip{position:absolute;z-index:2;top:max(20px,env(safe-area-inset-top));left:0;right:0;margin:auto;width:max-content;border:0;background:none;color:#a8918b;font:500 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;opacity:0;animation:rise 1s 3s forwards}
 
 /* ===== Stage ===== */
 .stage{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));opacity:0;transform:scale(.94);transition:opacity 1.6s ease,transform 1.8s var(--ease)}
@@ -121,11 +144,23 @@ body.ended{--tint:#000}
 @keyframes typingGone{0%{opacity:0}12%,70%{opacity:1}100%{opacity:0}}
 
 /* chapter four: the letter that was never sent */
-.letter{position:relative;width:96%;height:80cqw;margin:5cqw 0 3cqw;flex:none;padding:3cqw 5cqw;text-align:left;transform:rotate(-1.2deg);background:repeating-linear-gradient(#0000 0 8.4cqw,#8fa6c455 8.4cqw calc(8.4cqw + 1px)) 0 3cqw/100% 100% no-repeat,#f8f4ea;box-shadow:0 10px 24px #0003;font:400 6.4cqw/8.4cqw var(--hand);color:#283652;overflow:hidden}
+.env{position:relative;width:100%;height:96cqw;margin:4cqw 0 2cqw;flex:none;cursor:pointer;overflow:hidden;filter:drop-shadow(0 10px 16px #0004)}
+.env.out{cursor:default}
+.env-back,.pocket,.flap{position:absolute;left:3cqw;right:3cqw;bottom:2cqw;height:50cqw}
+.env-back{background:#dccaa8;border-radius:1.4cqw;z-index:1}
+.pocket{z-index:3;background:linear-gradient(160deg,#f4e8d0,#e8d8b8);clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);border-radius:1.4cqw;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6cqw;font:400 9cqw/1 var(--hand);color:#5b4637}
+.flap{z-index:4;background:linear-gradient(180deg,#e9dcc0,#d9c59f);clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:50% 0;transition:transform .6s var(--ease)}
+.env.open .flap{transform:rotateX(180deg)}
+.env.rise .flap{z-index:0}
+.seal{position:absolute;z-index:5;left:50%;bottom:calc(2cqw + 50cqw * .42 - 5cqw);width:10cqw;height:10cqw;margin-left:-5cqw;border-radius:50%;background:radial-gradient(circle at 35% 35%,#b5434f,#6e1f2b 70%);box-shadow:0 1px 3px #0005,inset 0 0 0 1cqw #8a2c38;transition:opacity .3s,transform .3s}
+.env.open .seal{opacity:0;transform:scale(1.4)}
+.letter{position:absolute;z-index:2;left:8cqw;right:8cqw;top:48cqw;height:72cqw;padding:3cqw 5cqw;text-align:left;background:repeating-linear-gradient(#0000 0 8cqw,#8fa6c455 8cqw calc(8cqw + 1px)) 0 3cqw/100% 100% no-repeat,#f8f4ea;box-shadow:0 6px 16px #0003;font:400 6cqw/8cqw var(--hand);color:#283652;overflow:hidden;transition:transform .85s var(--ease)}
+.env.rise .letter{transform:translateY(-30cqw)}
+.env.out .letter{z-index:6;transform:translateY(-45cqw) rotate(-1.5deg)}
 .letter .l{display:block;position:relative;width:max-content;max-width:100%;opacity:0;white-space:nowrap}
 .letter .l::after{content:"";position:absolute;left:-3%;top:52%;height:.09em;width:0;background:#283652;border-radius:2px;transform:rotate(-1.5deg);transition:width .5s ease}
-.leaf.current .letter .l{animation:write 1s var(--d) ease forwards}
-.leaf.current .letter .l.x::after{width:106%;transition-delay:calc(var(--d) + 1.3s)}
+.env.out .letter .l{animation:write 1s calc(var(--d) + .7s) ease forwards}
+.env.out .letter .l.x::after{width:106%;transition-delay:calc(var(--d) + 2s)}
 @keyframes write{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
 .stain{position:absolute;width:20cqw;height:16cqw;right:12cqw;bottom:14cqw;border-radius:50%;background:radial-gradient(ellipse,#6b86b022,#6b86b014 55%,#0000 70%);filter:blur(1px)}
 .stain.two{width:12cqw;height:10cqw;right:30cqw;bottom:30cqw}
@@ -189,7 +224,9 @@ body.ended{--tint:#000}
 .dots{display:flex;gap:7px;justify-content:center;margin-top:8px}
 .dots i{width:6px;height:6px;border-radius:50%;background:#ffffff30;transition:background .4s,transform .4s}
 .dots i.on{background:var(--gold);transform:scale(1.35)}
-.swipe-hint{font:600 9px/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:#a8918b;margin-top:8px;transition:opacity .6s}
+.swipe-hint{white-space:nowrap;font:600 10px/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:#e2c9c2;margin-top:10px;transition:opacity .6s}
+.swipe-hint i{display:inline-block;font-style:normal;animation:slideL 1.5s ease-in-out infinite}
+@keyframes slideL{50%{transform:translateX(-8px)}}
 .swipe-hint.hide{opacity:0}
 
 /* falling shards live on one fixed canvas above everything */
@@ -226,13 +263,21 @@ body.ended{--tint:#000}
 
 <!-- ===== Opening: silk you pull aside ===== -->
 <section class="intro" id="intro">
+  <div class="sheet" id="sheet">
   <canvas id="silk" aria-hidden="true"></canvas>
   <div class="intro-copy">
     <p class="kicker">a book of memories</p>
     <h1 id="headline">I kept every page. <em>Even the ones that hurt.</em></h1>
-    <p>Some of these still hurt to look at. Pull the silk aside slowly. I'll show you the bright ones first, before it gets hard.</p>
+    <p>Some of these still hurt to look at. Pull the silk aside, or swipe it away. I'll show you the bright ones first, before it gets hard.</p>
     <button class="pull" id="pull">Pull the silk aside</button>
+    <p class="swipe-cue">or swipe it away <i>↑</i></p>
   </div>
+  </div>
+  <div class="bin" id="bin" aria-hidden="true"><svg viewBox="0 0 76 92">
+    <g class="lid" fill="none" stroke="#d9b3b0" stroke-width="2.4" stroke-linecap="round"><path d="M4 20 H72"/><path d="M28 20 V13 Q28 10 31 10 H45 Q48 10 48 13 V20"/></g>
+    <path d="M10 26 L15 86 Q15.5 90 20 90 H56 Q60.5 90 61 86 L66 26 Z" fill="#d9b3b014" stroke="#d9b3b0" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M27 36 L29 80 M38 36 V80 M49 36 L47 80" stroke="#d9b3b088" stroke-width="2" stroke-linecap="round"/>
+  </svg></div>
   <button class="skip" id="skip">skip the opening</button>
 </section>
 
@@ -247,7 +292,7 @@ body.ended{--tint:#000}
         <p class="ch-num">a book of memories</p>
         <h2>The Chapters<br>We Kept</h2>
         <p>Some golden, most of them bruised.<br>I kept them, even when you didn't.</p>
-        <span class="folio">turn the page</span>
+        <span class="folio">swipe to turn the page ←</span>
       </div>
       <div class="face back"><div class="note">It started with light.</div><div class="ornament"></div></div>
     </div>
@@ -255,24 +300,47 @@ body.ended{--tint:#000}
     <!-- I. The Light -->
     <div class="leaf">
       <div class="face front">
-        <p class="ch-num">Chapter One</p>
-        <h2>The Light</h2>
+        <h2 style="font-size:8.4cqw">The beautiful moments we had</h2>
         <div class="media"><div class="stack" id="stack" role="button" tabindex="0" aria-label="Shuffle the photos">
           <div class="polaroid"><img src="media/memory-3.jpg" alt="Brian tipping his cap and laughing, next to me pulling a face"><span>the faces we pulled</span></div>
           <div class="polaroid"><img src="media/memory-2.jpg" alt="Brian smiling while I give a thumbs up"><span>thumbs up, always</span></div>
           <div class="polaroid"><img src="media/memory-1.jpg" alt="The two of us in the afternoon sun"><span>sun in our eyes</span></div>
         </div></div>
         <p class="tap-hint">tap the photos</p>
-        <p>These I keep exactly as they were: the afternoon sun, the silly faces, the way you laughed. I didn't know then how tightly I'd be holding on to them.</p>
-        <span class="folio">— 1 —</span>
+        <p>…and I still remember every one of them: the afternoon sun, the silly faces, the way you laughed.</p>
+      </div>
+      <div class="face back"><div class="note">There's something I never sent you.</div><div class="ornament"></div></div>
+    </div>
+
+    <!-- A message, in an envelope -->
+    <div class="leaf">
+      <div class="face front">
+        <h2>A message for you</h2>
+        <div class="env" id="env" role="button" tabindex="0" aria-label="Open the envelope">
+          <div class="env-back"></div>
+          <div class="letter">
+            <span class="l" style="--d:.3s">Brian,</span>
+            <span class="l x" style="--d:1s">I miss you.</span>
+            <span class="l x" style="--d:2.1s">Was any of it real?</span>
+            <span class="l x" style="--d:3.2s">Please just call me.</span>
+            <span class="l x" style="--d:4.3s">I'm fine, honestly.</span>
+            <span class="l" style="--d:5.6s">I hope you're happy.</span>
+            <span class="l" style="--d:6.6s">I really do.</span>
+            <i class="stain"></i><i class="stain two"></i>
+          </div>
+          <div class="pocket">Brian</div>
+          <div class="flap"></div>
+          <i class="seal"></i>
+        </div>
+        <p class="tap-hint" id="envHint">tap the envelope to open it</p>
+        <p>Written a hundred times. Never sent.</p>
       </div>
       <div class="face back"><div class="note">Then, without warning, you went quiet.</div><div class="ornament"></div></div>
     </div>
 
-    <!-- II. The Quiet Year -->
+    <!-- The quiet -->
     <div class="leaf">
       <div class="face front">
-        <p class="ch-num">Chapter Two</p>
         <h2>The Quiet Year</h2>
         <div class="media"><div class="phone" role="img" aria-label="Messages to Brian, delivered and never answered, and a missed call">
           <div class="ph-top">Brian<small>last seen a long time ago</small></div>
@@ -284,7 +352,6 @@ body.ended{--tint:#000}
           <div class="missed" style="--d:8s">✆ Missed call · 2:14 AM</div>
         </div></div>
         <p>Some pages weren't kind. There were <span class="fade">calls that never came</span>, messages left on delivered, and <span class="fade">nights longer than they should have been</span>. I don't tear those pages out. I just stopped reading them out loud.</p>
-        <span class="folio">— 2 —</span>
       </div>
       <div class="face back"><div class="note">Some of it I can only see through a blur now.</div><div class="ornament"></div></div>
     </div>
@@ -292,35 +359,12 @@ body.ended{--tint:#000}
     <!-- III. The Blur -->
     <div class="leaf">
       <div class="face front">
-        <p class="ch-num">Chapter Three</p>
         <h2>The Blur</h2>
         <div class="reels">
           <div class="reel"><video src="media/blur-1.mp4" muted loop playsinline preload="metadata" aria-label="A blurred video memory"></video></div>
           <div class="reel"><video src="media/blur-2.mp4" muted loop playsinline preload="metadata" aria-label="A blurred video memory"></video></div>
         </div>
         <p>These still move, but I can't see you clearly anymore. Maybe that's mercy. Maybe that's just what time does.</p>
-        <span class="folio">— 3 —</span>
-      </div>
-      <div class="face back"><div class="note">Things I wrote and never sent.</div><div class="ornament"></div></div>
-    </div>
-
-    <!-- IV. Unsent -->
-    <div class="leaf">
-      <div class="face front">
-        <p class="ch-num">Chapter Four</p>
-        <h2>Unsent</h2>
-        <div class="letter">
-          <span class="l" style="--d:.3s">Brian,</span>
-          <span class="l x" style="--d:1s">I miss you.</span>
-          <span class="l x" style="--d:2.1s">Was any of it real?</span>
-          <span class="l x" style="--d:3.2s">Please just call me.</span>
-          <span class="l x" style="--d:4.3s">I'm fine, honestly.</span>
-          <span class="l" style="--d:5.6s">I hope you're happy.</span>
-          <span class="l" style="--d:6.6s">I really do.</span>
-          <i class="stain"></i><i class="stain two"></i>
-        </div>
-        <p>Written a hundred times. Never sent.</p>
-        <span class="folio">— 4 —</span>
       </div>
       <div class="face back"><div class="note">So I kept the rest behind glass.</div><div class="ornament"></div></div>
     </div>
@@ -328,7 +372,6 @@ body.ended{--tint:#000}
     <!-- IV. The Glass -->
     <div class="leaf">
       <div class="face front">
-        <p class="ch-num">Chapter Five</p>
         <h2>The Glass</h2>
         <div class="frame">
           <div class="glass" id="glass" role="button" tabindex="0" aria-label="Tap the glass">
@@ -341,7 +384,6 @@ body.ended{--tint:#000}
         </div>
         <p class="tap-hint" id="tapHint">tap the glass</p>
         <p>For a long time I kept everything polished and out of reach, so it couldn't hurt me again.</p>
-        <span class="folio">— 5 —</span>
       </div>
       <div class="face back"><div class="note">Broken isn't the end of a thing. It just never looks the same again.</div><div class="ornament"></div></div>
     </div>
@@ -349,11 +391,9 @@ body.ended{--tint:#000}
     <!-- V. Gold in the Cracks -->
     <div class="leaf">
       <div class="face front">
-        <p class="ch-num">Chapter Six</p>
         <h2>Gold in the Cracks</h2>
         <div class="frame mended"><div class="glass"><img src="media/memory-2.jpg" alt="The same photo of us, mended with gold lines"><svg id="gold" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
         <p>In Japan, broken bowls are mended with gold, and the cracks are never hidden. That's what you left me with: whole again, but never the way it was.</p>
-        <span class="folio">— 6 —</span>
       </div>
       <div class="face back"><div class="note">And so, the last page.</div><div class="ornament"></div></div>
     </div>
@@ -362,7 +402,6 @@ body.ended{--tint:#000}
     <div class="leaf">
       <div class="face front ending">
         <span class="ribbon"></span>
-        <p class="ch-num" style="position:relative">Chapter Seven</p>
         <h2>Letting Go</h2>
         <p>Every book has a last page. I'm keeping the good memories good and leaving the blurry ones soft. The rest I have to let fall, even you.</p>
         <p class="sign">thank you, for all of it</p>
@@ -374,7 +413,7 @@ body.ended{--tint:#000}
 
   <div class="controls">
     <button class="nav" id="prev" aria-label="Previous page">‹</button>
-    <div class="where"><b id="label">The Chapters We Kept</b><div class="dots" id="dots"></div><div class="swipe-hint" id="swipeHint">swipe to turn the page</div></div>
+    <div class="where"><b id="label">The Chapters We Kept</b><div class="dots" id="dots"></div><div class="swipe-hint" id="swipeHint"><i>←</i> swipe to turn the page</div></div>
     <button class="nav" id="next" aria-label="Next page">›</button>
   </div>
   <audio id="audio" preload="none" loop></audio>
@@ -478,17 +517,37 @@ body.ended{--tint:#000}
   }
   if (!reduce) requestAnimationFrame(drawSilk);
 
+  /* the silk page folds in half, crumples into a ball and is thrown in the bin */
+  const sheet = $('#sheet'), bin = $('#bin');
+  let opened = false;
   function openBook(withMusic) {
+    if (opened) return; opened = true;
     if (withMusic) { startMusic(); ctx(); }
-    intro.classList.add('pulling'); pulling = true;
-    setTimeout(() => {
+    const showBook = () => {
       intro.classList.add('gone');
       const st = $('#stage'); st.classList.add('in'); st.removeAttribute('aria-hidden');
-      setTimeout(() => { silkOn = false; }, 1500);
-    }, reduce ? 0 : 1300);
+      setTimeout(() => { silkOn = false; }, 1300);
+    };
+    if (reduce) return showBook();
+    const b = bin.getBoundingClientRect();
+    sheet.style.setProperty('--bx', (b.left + b.width / 2 - innerWidth / 2) + 'px');
+    sheet.style.setProperty('--by', (innerHeight / 2 - 34 - b.height * .62) + 'px');
+    intro.classList.add('folding');
+    [0, 420, 820, 1150, 1350].forEach((t) => setTimeout(() => noise(.14 + Math.random() * .1, 'bandpass', 1500 + Math.random() * 1800, .12), t));
+    setTimeout(() => bin.classList.add('open'), 1350);
+    setTimeout(() => { sheet.style.visibility = 'hidden'; bin.classList.remove('open'); bin.classList.add('bump'); noise(.25, 'lowpass', 500, .3); ping(180, 0, .08); }, 2300);
+    setTimeout(showBook, 3000);
   }
   $('#pull').addEventListener('click', () => openBook(true));
   $('#skip').addEventListener('click', () => openBook(false));
+  // swiping the silk works too
+  let ix0 = null, iy0 = 0;
+  sheet.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; ix0 = e.clientX; iy0 = e.clientY; });
+  sheet.addEventListener('pointerup', (e) => {
+    if (ix0 === null) return;
+    const dx = e.clientX - ix0, dy = e.clientY - iy0; ix0 = null;
+    if (Math.hypot(dx, dy) > 50) openBook(true);
+  });
 
   /* ---------- rain that falls harder with every page ---------- */
   const rain = $('#rain'), rc = rain.getContext('2d');
@@ -518,7 +577,7 @@ body.ended{--tint:#000}
 
   /* ---------- the book: real 3D page turns ---------- */
   const book = $('#book'), leaves = [...book.querySelectorAll('.leaf')], N = leaves.length;
-  const labels = ['The Chapters We Kept', 'I · The Light', 'II · The Quiet Year', 'III · The Blur', 'IV · Unsent', 'V · The Glass', 'VI · Gold in the Cracks', 'VII · Letting Go'];
+  const labels = ['The Chapters We Kept', 'The beautiful moments', 'A message for you', 'The Quiet Year', 'The Blur', 'The Glass', 'Gold in the Cracks', 'Letting Go'];
   const goldLeaf = leaves.findIndex((l) => l.querySelector('#gold'));
   const dots = $('#dots'); leaves.forEach(() => dots.appendChild(document.createElement('i')));
   let cur = 0, lastTurn = 0;
@@ -577,6 +636,21 @@ body.ended{--tint:#000}
     setTimeout(() => { stack.prepend(top); top.classList.remove('away'); shuffling = false; }, reduce ? 10 : 650);
   }
   stack.addEventListener('click', shuffle);
+
+  /* ---------- the envelope: tap to open, the letter slides out ---------- */
+  const env = $('#env');
+  let envOpen = false;
+  function openEnv() {
+    if (envOpen || performance.now() - swipedAt < 300) return;
+    envOpen = true; sPaper();
+    env.classList.add('open');
+    env.setAttribute('aria-label', 'The letter, out of its envelope');
+    $('#envHint').style.visibility = 'hidden';
+    setTimeout(() => env.classList.add('rise'), reduce ? 0 : 560);
+    setTimeout(() => { env.classList.add('out'); sPaper(); }, reduce ? 0 : 1400);
+  }
+  env.addEventListener('click', openEnv);
+  env.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnv(); } });
   stack.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); shuffle(); } });
 
   /* ---------- the glass: crack on the first tap, shatter on the second ---------- */

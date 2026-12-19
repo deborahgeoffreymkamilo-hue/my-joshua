@@ -21,14 +21,17 @@ In the repository's **Settings → Pages**, select the `main` branch and `/ (roo
 
 ## The Chapters We Kept
 
-`memories.html` is a separate memory book. You pull aside a silk drape, then turn real 3D pages:
+`memories.html` is a separate memory book. Pull the silk aside (or swipe it) and it folds in half, crumples into a ball and is thrown in a bin. Then you swipe through the pages:
 
-1. **The Light**: three photos kept as good memories, in a stack you tap to shuffle.
-2. **The Quiet Year**: a rose that loses its colour.
-3. **The Blur**: two video clips that play softly out of focus.
-4. **The Glass**: tap once to crack it and again to shatter it.
-5. **Gold in the Cracks**: the same cracks mended in gold.
-6. **Letting Go**: tap *Let it all go* and the whole page cracks, shatters and falls away, leaving a last message: nothing but the best.
+- **The beautiful moments we had**: three photos in a stack you tap to shuffle.
+- **A message for you**: an envelope addressed to Brian. Tap it and a letter slides out and writes itself.
+- **The Quiet Year**: messages left on delivered and a missed call.
+- **The Blur**: two video clips that play out of focus.
+- **The Glass**: tap once to crack it and again to shatter it.
+- **Gold in the Cracks**: the same cracks mended in gold.
+- **Letting Go**: tap *Let it all go* and the whole page shatters, leaving a last message: nothing but the best.
+
+Rain falls harder with every page.
 
 Swipe, use the arrow buttons or use the keyboard arrows. The photos and videos are in `media/`.
 

@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0a0c">
+<title>The Chapters We Kept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Great+Vibes&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== The Chapters We Kept — a silk-and-paper memory book ===== */
+@property --tint{syntax:'<color>';inherits:true;initial-value:#5a1e2c}
+:root{
+  --night:#0d0a0c; --wine:#5a1e2c; --silk:#d9b3b0; --silk-hi:#f6e6df;
+  --paper:#efe6d4; --paper-dk:#e1d4bb; --ink:#2b221c; --ink-soft:#6d5d50;
+  --bruise:#5d6b80; --gold:#d8ab4e; --gold-hi:#f3d58a;
+  --display:"Cormorant Garamond",Georgia,serif; --body:Inter,system-ui,sans-serif; --hand:"Great Vibes",cursive;
+  --flip:.95s; --ease:cubic-bezier(.6,.04,.28,1);
+  --tint:#5a1e2c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--paper);font:15px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible,.glass:focus-visible{outline:2px solid var(--gold-hi);outline-offset:4px}
+
+/* ambient light that changes colour with each chapter */
+.ambient{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 50% 45%,color-mix(in srgb,var(--tint) 55%,transparent),transparent 70%),radial-gradient(ellipse at 50% 120%,#000 20%,transparent 60%);transition:--tint 1.6s ease}
+body[data-ch="0"]{--tint:#5a1e2c} body[data-ch="1"]{--tint:#7a4a22} body[data-ch="2"]{--tint:#2c3a52}
+body[data-ch="3"]{--tint:#2a2f3a} body[data-ch="4"]{--tint:#26303d} body[data-ch="5"]{--tint:#7a5a1c} body[data-ch="6"]{--tint:#6b3a2a}
+body.ended{--tint:#000}
+.grain{position:fixed;inset:-50%;pointer-events:none;opacity:.07;background-image:radial-gradient(#fff 1px,transparent 1.2px);background-size:3px 3px;mix-blend-mode:overlay}
+
+/* ===== Opening: the silk drape ===== */
+.intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,#2a1218,#0d0a0c 75%);transition:opacity 1.4s ease,visibility 1.4s}
+.intro.gone{opacity:0;visibility:hidden;pointer-events:none}
+#silk{position:absolute;inset:0;width:100%;height:100%;display:block}
+.intro-copy{position:relative;max-width:560px;transition:opacity .9s ease,transform 1.2s var(--ease),filter .9s}
+.intro.pulling .intro-copy{opacity:0;transform:translateY(-24px);filter:blur(8px)}
+.kicker{margin:0 0 18px;font:600 11px/1 var(--body);letter-spacing:.38em;text-transform:uppercase;color:var(--silk)}
+.intro h1{margin:0;font:italic 500 clamp(44px,9vw,92px)/.95 var(--display);color:var(--silk-hi);text-shadow:0 4px 40px #000}
+.intro h1 .w{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(18px);animation:rise 1.4s var(--ease) forwards}
+@keyframes rise{to{opacity:1;filter:blur(0);transform:none}}
+.intro p{margin:22px auto 34px;max-width:440px;color:#d9c3bd;opacity:0;animation:rise 1.4s 1.6s var(--ease) forwards}
+.pull{position:relative;border:1px solid #d9b3b066;background:linear-gradient(135deg,#ffffff14,#ffffff05);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--silk-hi);padding:15px 30px;border-radius:999px;font:600 12px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;opacity:0;animation:rise 1.2s 2.3s var(--ease) forwards,breathe 3s 3.5s ease-in-out infinite}
+.pull:hover{background:#ffffff1f}
+@keyframes breathe{50%{box-shadow:0 0 0 10px #d9b3b014,0 0 40px #d9b3b044}}
+.skip{position:absolute;bottom:22px;left:0;right:0;margin:auto;width:max-content;border:0;background:none;color:#a8918b;font:500 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;opacity:0;animation:rise 1s 3s forwards}
+
+/* ===== Stage ===== */
+.stage{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));opacity:0;transform:scale(.94);transition:opacity 1.6s ease,transform 1.8s var(--ease)}
+.stage.in{opacity:1;transform:none}
+.topbar{width:100%;max-width:980px;display:flex;justify-content:space-between;align-items:center;font:600 10px/1 var(--body);letter-spacing:.32em;text-transform:uppercase;color:#b9a49d}
+.music{border:1px solid #ffffff22;background:#ffffff0a;border-radius:999px;padding:9px 14px;font:600 10px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:#e9d8d2}
+.music[hidden]{display:none}
+
+/* ===== The book ===== */
+.book{position:relative;width:min(88vw,420px,calc(74vh*.7));width:min(88vw,420px,calc(74svh*.7));aspect-ratio:7/10;perspective:2200px;transition:transform var(--flip) var(--ease);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.leaf{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform var(--flip) var(--ease),opacity .2s}
+.leaf.flipped{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;container-type:inline-size;border-radius:2px 7px 7px 2px;color:var(--ink);
+  background:linear-gradient(90deg,#0000002a,#0000 7%),radial-gradient(ellipse at 60% 30%,#f7efdf,var(--paper) 55%,var(--paper-dk));
+  box-shadow:0 30px 70px #000b,inset 0 0 0 1px #00000010;
+  display:flex;flex-direction:column;align-items:center;text-align:center;padding:8cqw 8cqw 9cqw}
+.back{transform:rotateY(180deg);border-radius:7px 2px 2px 7px;background:linear-gradient(270deg,#0000002a,#0000 7%),radial-gradient(ellipse at 40% 30%,#f7efdf,var(--paper) 55%,var(--paper-dk));justify-content:center}
+/* silk shading that sweeps across a page while it turns */
+.front::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,#0000 30%,#fff3 48%,#0000005c 70%);opacity:0;transition:opacity var(--flip) var(--ease)}
+.leaf.turning .front::after{opacity:1}
+.leaf.flipped .front::after{opacity:.6}
+/* desktop: lie open like a real book, notes on the left page */
+@media (min-width:900px){.book.open{transform:translateX(50%)}}
+/* phones: a turned page fades once it has swung away */
+@media (max-width:899px){.leaf.flipped{opacity:0;transition:transform var(--flip) var(--ease),opacity .35s calc(var(--flip)*.62)}}
+
+.ch-num{margin:0;font:600 2.5cqw/1 var(--body);letter-spacing:.42em;text-transform:uppercase;color:var(--ink-soft)}
+.face h2{margin:2.6cqw 0 0;font:italic 500 10cqw/1 var(--display);color:var(--ink)}
+.face p{margin:0;font:400 3.85cqw/1.62 var(--display);font-size:4.2cqw;color:#3b3029}
+.media{height:64cqw;width:100%;margin:5cqw 0;display:flex;justify-content:center;flex:none}
+.folio{position:absolute;bottom:4.5cqw;left:0;right:0;font:italic 500 3.2cqw/1 var(--display);color:var(--ink-soft)}
+.note{font:4.4cqw/1.5 var(--display);font-family:var(--hand);font-size:9cqw;color:#5b4637;max-width:80%}
+.ornament{width:22cqw;height:1px;background:linear-gradient(90deg,#0000,var(--gold),#0000);margin:6cqw auto}
+
+/* cover */
+.cover{background:radial-gradient(ellipse at 50% 35%,#3a1520,#1f0b11 70%);color:var(--silk-hi);justify-content:center;border-radius:3px 8px 8px 3px}
+.cover::before{content:"";position:absolute;inset:4.5cqw;border:1px solid #d8ab4e66;border-radius:2px}
+.cover .ch-num{color:var(--gold)}
+.cover h2{color:var(--silk-hi);font-size:13cqw;line-height:.95;margin:5cqw 0}
+.cover p{color:#d9c3bd;font-size:4.4cqw}
+.cover .folio{color:#d8ab4ebb;font-style:normal;font:600 2.4cqw/1 var(--body);letter-spacing:.3em;text-transform:uppercase}
+
+/* chapter one: polaroid */
+.polaroid{background:#fbf8f2;padding:3cqw 3cqw 9cqw;box-shadow:0 10px 26px #0004;transform:rotate(-3deg);height:100%;aspect-ratio:.86;display:flex;flex-direction:column;position:relative}
+.polaroid img{width:100%;flex:1;min-height:0;object-fit:cover;object-position:center 28%;display:block;filter:sepia(.25) saturate(1.1) contrast(1.05)}
+.polaroid span{position:absolute;left:0;right:0;bottom:1.6cqw;font:7cqw/1 var(--hand);color:#4a3a30}
+.leaf.current .polaroid{animation:develop 2.4s ease both}
+@keyframes develop{from{filter:brightness(1.8) saturate(0)}}
+
+/* chapter one: a stack of good memories you can shuffle */
+.media:has(.stack){height:80cqw}
+.stack{position:relative;width:100%;height:100%;cursor:pointer}
+.stack .polaroid{position:absolute;top:50%;left:50%;height:auto;width:88cqw;aspect-ratio:auto;padding:2.6cqw 2.6cqw 9cqw;transform:translate(-50%,-50%) rotate(var(--r));transition:transform .7s var(--ease),opacity .5s;}
+.stack .polaroid img{flex:none;aspect-ratio:4/3;height:auto;object-position:center 30%;filter:saturate(1.08) contrast(1.04) sepia(.12)}
+.stack .polaroid:nth-child(1){--r:-5deg}.stack .polaroid:nth-child(2){--r:4deg}.stack .polaroid:nth-child(3){--r:-1.5deg}
+.stack .polaroid.away{transform:translate(40%,-90%) rotate(18deg);opacity:0}
+.stack .polaroid span{font-size:6.4cqw}
+
+/* chapter two: the fading rose */
+.rose{position:relative;height:100%;width:51cqw}
+.rose img{width:100%;height:100%;object-fit:cover;border-radius:50% 50% 6px 6px/38% 38% 6px 6px;filter:grayscale(.75) contrast(.95) brightness(.95);transition:filter 6s ease;box-shadow:0 12px 30px #0003}
+.leaf.current .rose img{filter:grayscale(1) contrast(.9) brightness(.85)}
+.petal{position:absolute;top:30%;left:50%;width:4.5cqw;height:6cqw;border-radius:80% 10% 80% 10%;background:radial-gradient(circle at 30% 30%,#b04a55,#6e1f2b);opacity:0}
+.leaf.current .petal{animation:fall 5.5s ease-in infinite}
+.petal:nth-child(2){left:38%;animation-delay:1.4s!important}.petal:nth-child(3){left:60%;animation-delay:2.8s!important}.petal:nth-child(4){left:46%;animation-delay:4.1s!important}
+@keyframes fall{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.9}100%{opacity:0;transform:translate(-9cqw,62cqw) rotate(260deg)}}
+.fade{transition:filter 3s ease,opacity 3s ease}
+.leaf.current .fade{filter:blur(1.4px);opacity:.45;transition-delay:2.5s}
+.leaf.current .fade:nth-of-type(2){transition-delay:4s}
+
+/* chapter three: the videos, kept soft and out of focus */
+.reels{display:flex;gap:3.4cqw;height:76cqw;width:100%;margin:5cqw 0 4cqw;flex:none;justify-content:center}
+.reel{position:relative;flex:1;max-width:38cqw;overflow:hidden;border-radius:2cqw;background:#211a17;box-shadow:0 12px 26px #0004,inset 0 0 0 1px #0002}
+.reel:nth-child(1){transform:rotate(-2deg)}.reel:nth-child(2){transform:rotate(2.2deg) translateY(3cqw)}
+.reel video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(7px) saturate(.7) brightness(.92);transform:scale(1.15)}
+.reel::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#0000 40%,#1a110c99);pointer-events:none}
+
+/* chapter three: the glass */
+.frame{height:84cqw;aspect-ratio:3/4;padding:2.4cqw;margin:5cqw 0 4cqw;flex:none;background:linear-gradient(135deg,#7a5a32,#3d2a17 40%,#8d6a3d 60%,#2f2012);border-radius:3px;box-shadow:0 14px 30px #0005,inset 0 0 0 1px #ffffff22}
+.glass{position:relative;width:100%;height:100%;overflow:hidden;background:#1b1714;cursor:pointer;border-radius:1px}
+.glass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;filter:grayscale(.55) contrast(1.05) brightness(.9)}
+.glass canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.glass .sheen{position:absolute;inset:-40%;background:linear-gradient(115deg,#0000 42%,#ffffff40 48%,#ffffff12 52%,#0000 58%);animation:sheen 5s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%,40%{transform:translateX(-45%)}100%{transform:translateX(45%)}}
+.hidden-note{position:absolute;inset:0;display:grid;place-items:center;padding:12%;background:radial-gradient(ellipse at 50% 45%,#3b2a1c,#140f0b);color:var(--gold-hi);font:italic 500 6.2cqw/1.35 var(--display)}
+.hidden-note b{display:block;margin-top:4cqw;font:8cqw/1 var(--hand);font-weight:400;color:var(--silk-hi)}
+.glass.broken img,.glass.broken canvas,.glass.broken .sheen{visibility:hidden}
+.glass.broken{cursor:default}
+.glass .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.glass.broken .flash{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.tap-hint{font:600 2.5cqw/1 var(--body)!important;letter-spacing:.32em;text-transform:uppercase;color:var(--ink-soft)!important;margin-bottom:3cqw!important;animation:breatheText 2.4s ease-in-out infinite}
+@keyframes breatheText{50%{opacity:.4}}
+
+/* chapter four: gold in the cracks */
+.frame.mended{height:76cqw}
+.mended .glass{cursor:default}
+.mended img{filter:sepia(.3) saturate(1.15) contrast(1.05) brightness(1.02)}
+.mended svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 2px #f3d58a) drop-shadow(0 0 6px #d8ab4e88)}
+.mended path{fill:none;stroke:var(--gold-hi);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.mended path.drawn{stroke-dashoffset:0;transition:stroke-dashoffset 2.6s cubic-bezier(.45,0,.2,1)}
+
+/* chapter five: still turning */
+.ending{background:linear-gradient(90deg,#0000002a,#0000 7%),radial-gradient(ellipse at 50% 30%,#fbf3e2,var(--paper) 60%,#e6d5b4)}
+.ending::before{content:"";position:absolute;inset:0;background:url(toast.jpg) center/cover;opacity:.08;filter:sepia(1)}
+.ending h2{font:400 14cqw/1.05 var(--hand);color:#6b3a2a;margin:9cqw 0 6cqw;position:relative}
+.ending p{position:relative}
+.sign{font-family:var(--hand)!important;font-size:8cqw!important;color:#6b3a2a!important;margin:6cqw 0 0!important}
+.again{position:relative;margin-top:auto;border:1px solid #6b3a2a55;background:#6b3a2a0d;color:#6b3a2a;border-radius:999px;padding:3cqw 6cqw;font:600 2.6cqw/1 var(--body);letter-spacing:.26em;text-transform:uppercase}
+.ribbon{position:absolute;top:-1cqw;right:12cqw;width:5cqw;height:24cqw;background:linear-gradient(90deg,#5a1e2c,#8a3344 50%,#5a1e2c);clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);transform-origin:top;transition:transform 1.4s var(--ease)}
+.leaf:not(.current) .ribbon{transform:scaleY(.2)}
+
+/* controls */
+.controls{display:flex;align-items:center;gap:16px;width:min(92vw,520px);justify-content:center}
+.nav{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff26;background:#ffffff0a;font:400 22px/1 var(--display);display:grid;place-items:center;transition:background .2s,opacity .3s}
+.nav:hover{background:#ffffff1c}
+.nav:disabled{opacity:.25;cursor:default}
+.where{min-width:170px;text-align:center}
+.where b{display:block;font:italic 500 18px/1.1 var(--display);color:var(--silk-hi)}
+.dots{display:flex;gap:7px;justify-content:center;margin-top:8px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#ffffff30;transition:background .4s,transform .4s}
+.dots i.on{background:var(--gold);transform:scale(1.35)}
+.swipe-hint{font:600 9px/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:#a8918b;margin-top:8px;transition:opacity .6s}
+.swipe-hint.hide{opacity:0}
+
+/* falling shards live on one fixed canvas above everything */
+#shards{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+
+/* the end: everything shatters */
+.wreck{position:fixed;inset:0;z-index:35;pointer-events:none}
+.wreck .piece{position:fixed;inset:0;transition:none!important;will-change:transform,opacity}
+#crackAll{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:36}
+.stage.gone{visibility:hidden}
+.farewell{position:fixed;inset:0;z-index:40;display:grid;place-items:center;text-align:center;padding:28px;opacity:0;visibility:hidden;transition:opacity 2.4s ease,visibility 2.4s}
+.farewell.in{opacity:1;visibility:visible}
+.farewell .inner{max-width:560px}
+.farewell .kicker{color:var(--gold)}
+.farewell h1{margin:0;font:400 clamp(52px,12vw,104px)/1.05 var(--hand);color:var(--gold-hi);text-shadow:0 0 40px #d8ab4e55}
+.farewell p{margin:22px auto 0;max-width:460px;font:italic 400 clamp(18px,4.4vw,22px)/1.55 var(--display);color:#e6d6cf}
+.farewell .bye{display:block;margin-top:26px;font:400 clamp(28px,7vw,38px)/1 var(--hand);color:var(--silk)}
+.farewell.in .inner>*{animation:rise 1.8s var(--ease) both}
+.farewell.in .inner>:nth-child(2){animation-delay:.5s}.farewell.in .inner>:nth-child(3){animation-delay:1.3s}.farewell.in .inner>:nth-child(4){animation-delay:2.2s}.farewell.in .inner>:nth-child(5){animation-delay:3.2s}
+.farewell .again{margin-top:38px;color:var(--silk);border-color:#d9b3b055;background:#ffffff08}
+.mote{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:var(--gold-hi);box-shadow:0 0 8px var(--gold);opacity:0;animation:mote linear infinite}
+@keyframes mote{10%{opacity:.8}90%{opacity:.6}to{opacity:0;transform:translateY(-105vh)}}
+
+@media (prefers-reduced-motion:reduce){
+  :root{--flip:.01s}
+  *,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}
+}
+</style>
+</head>
+<body data-ch="0">
+<div class="ambient"></div>
+<div class="grain"></div>
+
+<!-- ===== Opening: silk you pull aside ===== -->
+<section class="intro" id="intro">
+  <canvas id="silk" aria-hidden="true"></canvas>
+  <div class="intro-copy">
+    <p class="kicker">a book of memories</p>
+    <h1 id="headline">Some pages still ache. <em>We kept them anyway.</em></h1>
+    <p>Not every chapter was gentle. Pull the silk aside, and we'll turn the pages slowly: the bright ones, the bruised ones, and what grew in the cracks.</p>
+    <button class="pull" id="pull">Pull the silk aside</button>
+  </div>
+  <button class="skip" id="skip">skip the opening</button>
+</section>
+
+<!-- ===== The book ===== -->
+<main class="stage" id="stage" aria-hidden="true">
+  <div class="topbar"><span>The Chapters We Kept</span><button class="music" id="music" hidden>♫ Music</button></div>
+
+  <div class="book" id="book" aria-live="polite">
+    <!-- Cover -->
+    <div class="leaf">
+      <div class="face front cover">
+        <p class="ch-num">a book of memories</p>
+        <h2>The Chapters<br>We Kept</h2>
+        <p>Some golden, some bruised,<br>all of them ours.</p>
+        <span class="folio">turn the page</span>
+      </div>
+      <div class="face back"><div class="note">It started with light.</div><div class="ornament"></div></div>
+    </div>
+
+    <!-- I. The Light -->
+    <div class="leaf">
+      <div class="face front">
+        <p class="ch-num">Chapter One</p>
+        <h2>The Light</h2>
+        <div class="media"><div class="stack" id="stack" role="button" tabindex="0" aria-label="Shuffle the photos">
+          <div class="polaroid"><img src="media/memory-3.jpg" alt="Joshua tipping his cap and laughing, next to me pulling a face"><span>the faces we pulled</span></div>
+          <div class="polaroid"><img src="media/memory-2.jpg" alt="Joshua smiling while I give a thumbs up"><span>thumbs up, always</span></div>
+          <div class="polaroid"><img src="media/memory-1.jpg" alt="The two of us in the afternoon sun"><span>sun in our eyes</span></div>
+        </div></div>
+        <p class="tap-hint">tap the photos</p>
+        <p>These ones we keep exactly as they were: the afternoon sun, the silly faces, the laughing. Good memories, and they stay good.</p>
+        <span class="folio">— 1 —</span>
+      </div>
+      <div class="face back"><div class="note">Then, without asking, it got quiet.</div><div class="ornament"></div></div>
+    </div>
+
+    <!-- II. The Quiet Year -->
+    <div class="leaf">
+      <div class="face front">
+        <p class="ch-num">Chapter Two</p>
+        <h2>The Quiet Year</h2>
+        <div class="media"><div class="rose"><img src="rose.jpg" alt="A red rose losing its colour"><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i></div></div>
+        <p>Not every page was kind. There were <span class="fade">calls that never came</span>, and <span class="fade">nights longer than they should have been</span>. We don't tear those pages out. They are part of the story too.</p>
+        <span class="folio">— 2 —</span>
+      </div>
+      <div class="face back"><div class="note">Some of it we only see through a blur now.</div><div class="ornament"></div></div>
+    </div>
+
+    <!-- III. The Blur -->
+    <div class="leaf">
+      <div class="face front">
+        <p class="ch-num">Chapter Three</p>
+        <h2>The Blur</h2>
+        <div class="reels">
+          <div class="reel"><video src="media/blur-1.mp4" muted loop playsinline preload="metadata" aria-label="A blurred video memory"></video></div>
+          <div class="reel"><video src="media/blur-2.mp4" muted loop playsinline preload="metadata" aria-label="A blurred video memory"></video></div>
+        </div>
+        <p>Some moments still move, but we can't see them clearly anymore. We let them stay soft at the edges.</p>
+        <span class="folio">— 3 —</span>
+      </div>
+      <div class="face back"><div class="note">We kept the hard parts behind glass.</div><div class="ornament"></div></div>
+    </div>
+
+    <!-- IV. The Glass -->
+    <div class="leaf">
+      <div class="face front">
+        <p class="ch-num">Chapter Four</p>
+        <h2>The Glass</h2>
+        <div class="frame">
+          <div class="glass" id="glass" role="button" tabindex="0" aria-label="Tap the glass">
+            <div class="hidden-note">Some things have to break before we can reach what's behind them.<b>you, still here</b></div>
+            <img src="joshua.jpg" alt="">
+            <canvas></canvas>
+            <div class="sheen"></div>
+            <div class="flash"></div>
+          </div>
+        </div>
+        <p class="tap-hint" id="tapHint">tap the glass</p>
+        <p>For a long time we kept everything polished, careful and out of reach.</p>
+        <span class="folio">— 4 —</span>
+      </div>
+      <div class="face back"><div class="note">But broken isn't the end of a thing.</div><div class="ornament"></div></div>
+    </div>
+
+    <!-- V. Gold in the Cracks -->
+    <div class="leaf">
+      <div class="face front">
+        <p class="ch-num">Chapter Five</p>
+        <h2>Gold in the Cracks</h2>
+        <div class="frame mended"><div class="glass"><img src="joshua.jpg" alt="The same photo, mended with gold lines"><svg id="gold" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
+        <p>In Japan, broken bowls are mended with gold. The cracks aren't hidden; they become the most beautiful part. That is what the hard years did to you.</p>
+        <span class="folio">— 5 —</span>
+      </div>
+      <div class="face back"><div class="note">And so, the last page.</div><div class="ornament"></div></div>
+    </div>
+
+    <!-- VI. Letting Go -->
+    <div class="leaf">
+      <div class="face front ending">
+        <span class="ribbon"></span>
+        <p class="ch-num" style="position:relative">Chapter Six</p>
+        <h2>Letting Go</h2>
+        <p>Every book has a last page. The good memories stay good, the blurry ones stay soft, and the rest we let fall away.</p>
+        <p class="sign">thank you, for all of it</p>
+        <button class="again" id="letGo">Let it all go</button>
+      </div>
+      <div class="face back"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav" id="prev" aria-label="Previous page">‹</button>
+    <div class="where"><b id="label">The Chapters We Kept</b><div class="dots" id="dots"></div><div class="swipe-hint" id="swipeHint">swipe to turn the page</div></div>
+    <button class="nav" id="next" aria-label="Next page">›</button>
+  </div>
+  <audio id="audio" preload="none" loop></audio>
+</main>
+
+<canvas id="shards" aria-hidden="true"></canvas>
+<canvas id="crackAll" aria-hidden="true"></canvas>
+
+<!-- ===== After everything shatters ===== -->
+<section class="farewell" id="farewell" aria-hidden="true">
+  <div class="inner">
+    <p class="kicker">the last page</p>
+    <h1>Nothing but the best.</h1>
+    <p>Wherever your next chapter takes you, Joshua, I wish you nothing but the best: good days, open doors, real peace, and people who see the gold in you.</p>
+    <span class="bye">always rooting for you</span>
+    <button class="again" id="again">Read it again</button>
+  </div>
+</section>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const phone = innerWidth < 768;
+  const $ = (s) => document.querySelector(s);
+
+  /* ---------- tiny Web Audio kit: paper, crack, glass ---------- */
+  let ac;
+  const ctx = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} return ac; };
+  function noise(dur, type, freq, vol, attack = .01) {
+    const a = ctx(); if (!a) return;
+    const len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+    src.buffer = buf; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    src.connect(f).connect(g).connect(a.destination); src.start();
+  }
+  function ping(freq, delay, vol) {
+    const a = ctx(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + delay;
+    o.frequency.value = freq; o.type = 'sine';
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + .5);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + .55);
+  }
+  const sPaper = () => noise(.42, 'lowpass', 1400, .05, .12);
+  const sCrack = () => { noise(.16, 'bandpass', 3200, .35); ping(1900, 0, .05); };
+  const sShatter = () => { noise(.7, 'highpass', 2500, .35); for (let i = 0; i < 9; i++) ping(2600 + Math.random() * 3800, .05 + Math.random() * .7, .04); };
+
+  /* ---------- music: the local song if present, otherwise the official preview ---------- */
+  const audio = $('#audio'), musicBtn = $('#music');
+  const isHosted = location.hostname.endsWith('github.io');
+  const localTrack = 'Emeli%20Sand%C3%A9%20-%20Read%20All%20About%20It%20(pt%20III)%20%5BLyrics%20On%20Screen%5D%20(1).mp3';
+  const preview = 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f1/28/be/f128bef3-2686-d654-5ba4-40fcb8f26c91/mzaf_2146816867390615077.plus.aac.p.m4a';
+  let triedPreview = isHosted;
+  audio.src = isHosted ? preview : localTrack;
+  audio.addEventListener('error', () => { if (!triedPreview) { triedPreview = true; audio.src = preview; audio.play().catch(() => {}); } else musicBtn.hidden = true; });
+  audio.addEventListener('play', () => { musicBtn.textContent = '❚❚ Music'; musicBtn.hidden = false; });
+  audio.addEventListener('pause', () => { musicBtn.textContent = '♫ Music'; });
+  musicBtn.addEventListener('click', () => audio.paused ? audio.play().catch(() => {}) : audio.pause());
+  const startMusic = () => { audio.volume = .55; audio.play().catch(() => { musicBtn.hidden = false; }); };
+
+  /* ---------- opening: silk ribbons that follow the pointer ---------- */
+  const intro = $('#intro'), silk = $('#silk'), sc = silk.getContext('2d');
+  const head = $('#headline');
+  // headline rises word by word out of a blur
+  head.innerHTML = head.innerHTML.replace(/(<em>|<\/em>)|([^\s<>]+)/g, (m, tag, word) => tag ? tag : `<span class="w">${word}</span>`);
+  head.querySelectorAll('.w').forEach((w, i) => w.style.animationDelay = `${.25 + i * .12}s`);
+
+  let W, H, pointer = { x: -9999, y: -9999 }, pull = 0, pulling = false, silkOn = true, t0 = performance.now();
+  function sizeSilk() { W = innerWidth; H = innerHeight; silk.width = W * DPR; silk.height = H * DPR; sc.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  sizeSilk(); addEventListener('resize', sizeSilk);
+  intro.addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; });
+  intro.addEventListener('pointerleave', () => { pointer.x = pointer.y = -9999; });
+  const LINES = phone ? 34 : 60, STEP = phone ? 22 : 18;
+  function drawSilk(now) {
+    if (!silkOn) return;
+    requestAnimationFrame(drawSilk);
+    if (document.hidden) return;
+    const t = (now - t0) / 1000;
+    if (pulling) pull = Math.min(1, pull + .012);
+    sc.clearRect(0, 0, W, H);
+    const spread = H * .9 / LINES, ease = pull * pull * (3 - 2 * pull);
+    for (let i = 0; i < LINES; i++) {
+      const k = i / LINES, base = H * .05 + i * spread;
+      const sheen = .5 + .5 * Math.sin(i * .19 - t * .7);
+      sc.beginPath();
+      for (let x = -STEP; x <= W + STEP; x += STEP) {
+        let y = base + Math.sin(x * .0042 + t * .55 + k * 3.1) * 38 + Math.sin(x * .011 - t * .8 + k * 7) * 12 + Math.sin(t * .3 + k * 5) * 20;
+        const dx = x - pointer.x, dy = y - pointer.y, d2 = dx * dx + dy * dy;
+        y += Math.exp(-d2 / 16000) * 46 * Math.sign(dy || 1);           // the silk parts around your finger
+        const px = x + ease * W * 1.15 * (0.55 + 0.45 * Math.sin(k * 4 + x * .002)); // pulled off to the right
+        y += ease * Math.sin(x * .01 + k * 9) * 120;
+        x === -STEP ? sc.moveTo(px, y) : sc.lineTo(px, y);
+      }
+      const a = (0.05 + sheen * .28) * (1 - ease);
+      sc.strokeStyle = i % 3 ? `rgba(217,179,176,${a})` : `rgba(246,230,223,${a * 1.2})`;
+      sc.lineWidth = i % 3 ? 1 : 1.6;
+      sc.stroke();
+    }
+  }
+  if (!reduce) requestAnimationFrame(drawSilk);
+
+  function openBook(withMusic) {
+    if (withMusic) { startMusic(); ctx(); }
+    intro.classList.add('pulling'); pulling = true;
+    setTimeout(() => {
+      intro.classList.add('gone');
+      const st = $('#stage'); st.classList.add('in'); st.removeAttribute('aria-hidden');
+      setTimeout(() => { silkOn = false; }, 1500);
+    }, reduce ? 0 : 1300);
+  }
+  $('#pull').addEventListener('click', () => openBook(true));
+  $('#skip').addEventListener('click', () => openBook(false));
+
+  /* ---------- the book: real 3D page turns ---------- */
+  const book = $('#book'), leaves = [...book.querySelectorAll('.leaf')], N = leaves.length;
+  const labels = ['The Chapters We Kept', 'I · The Light', 'II · The Quiet Year', 'III · The Blur', 'IV · The Glass', 'V · Gold in the Cracks', 'VI · Letting Go'];
+  const goldLeaf = leaves.findIndex((l) => l.querySelector('#gold'));
+  const dots = $('#dots'); leaves.forEach(() => dots.appendChild(document.createElement('i')));
+  let cur = 0, lastTurn = 0;
+  const flipMs = reduce ? 10 : 950;
+
+  function layout(moving) {
+    leaves.forEach((l, i) => {
+      const flipped = i < cur;
+      l.classList.toggle('flipped', flipped);
+      l.classList.toggle('current', i === cur);
+      l.style.zIndex = l === moving ? 99 : (flipped ? i + 1 : N * 2 - i);
+    });
+    book.classList.toggle('open', cur > 0);
+    document.body.dataset.ch = cur;
+    $('#label').textContent = labels[cur];
+    [...dots.children].forEach((d, i) => d.classList.toggle('on', i === cur));
+    $('#prev').disabled = cur === 0; $('#next').disabled = cur === N - 1;
+    if (cur === goldLeaf) drawGold();
+    // the blurred videos only play while their page is open
+    leaves.forEach((l, i) => l.querySelectorAll('video').forEach((v) => { if (i === cur) v.play().catch(() => {}); else v.pause(); }));
+  }
+  function turn(dir) {
+    const to = cur + dir;
+    if (to < 0 || to >= N || performance.now() - lastTurn < 380) return;
+    lastTurn = performance.now();
+    const moving = leaves[dir > 0 ? cur : to];
+    cur = to;
+    moving.classList.add('turning');
+    layout(moving);
+    sPaper();
+    $('#swipeHint').classList.add('hide');
+    setTimeout(() => { moving.classList.remove('turning'); layout(); }, flipMs);
+  }
+  $('#next').addEventListener('click', () => turn(1));
+  $('#prev').addEventListener('click', () => turn(-1));
+  addEventListener('keydown', (e) => { if (!intro.classList.contains('gone')) return; if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
+  let sx = null, sy = 0, swipedAt = 0;
+  book.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
+  book.addEventListener('pointerup', (e) => {
+    if (sx === null) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swipedAt = performance.now(); turn(dx < 0 ? 1 : -1); }
+  });
+  $('#again').addEventListener('click', () => location.reload());
+  layout();
+
+  /* ---------- chapter one: tap to send the top photo to the back of the stack ---------- */
+  const stack = $('#stack');
+  let shuffling = false;
+  function shuffle() {
+    if (shuffling || performance.now() - swipedAt < 300) return;
+    shuffling = true; sPaper();
+    const top = stack.lastElementChild;
+    top.classList.add('away');
+    setTimeout(() => { stack.prepend(top); top.classList.remove('away'); shuffling = false; }, reduce ? 10 : 650);
+  }
+  stack.addEventListener('click', shuffle);
+  stack.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); shuffle(); } });
+
+  /* ---------- the glass: crack on the first tap, shatter on the second ---------- */
+  const glass = $('#glass'), crackCv = glass.querySelector('canvas'), cc = crackCv.getContext('2d'), photo = glass.querySelector('img');
+  let glassState = 0, rays = null, ringMask = null, impact = null, cracksNorm = null;
+  const RADII = [0, .07, .17, .32, .55, 1.4];
+
+  function makeRays(w, h, ix, iy) {
+    const diag = Math.hypot(w, h), n = 12, base = Math.random() * Math.PI * 2, out = [];
+    for (let i = 0; i < n; i++) {
+      const a = base + i / n * Math.PI * 2 + (Math.random() - .5) * .3;
+      out.push(RADII.map((r, k) => { const aa = a + (k ? (Math.random() - .5) * .14 : 0); return [ix + Math.cos(aa) * r * diag, iy + Math.sin(aa) * r * diag]; }));
+    }
+    return out;
+  }
+  const drawCracks = (w, h, p) => paintCracks(cc, rays, ringMask, impact, w, h, p, 26);
+  function paintCracks(cc, rays, ringMask, impact, w, h, p, glow) {
+    cc.setTransform(DPR, 0, 0, DPR, 0, 0); cc.clearRect(0, 0, w, h);
+    const segs = p * (RADII.length - 1);
+    const stroke = (style, width, off) => {
+      cc.strokeStyle = style; cc.lineWidth = width; cc.beginPath();
+      rays.forEach((ray) => {
+        cc.moveTo(ray[0][0] + off, ray[0][1] + off);
+        for (let k = 1; k <= Math.ceil(segs) && k < ray.length; k++) {
+          const f = Math.min(1, segs - (k - 1)), [x0, y0] = ray[k - 1], [x1, y1] = ray[k];
+          cc.lineTo(x0 + (x1 - x0) * f + off, y0 + (y1 - y0) * f + off);
+        }
+      });
+      rays.forEach((ray, i) => {
+        const nx = rays[(i + 1) % rays.length];
+        for (let k = 1; k <= 3; k++) if (ringMask[i][k] && segs > k + .4) { cc.moveTo(ray[k][0] + off, ray[k][1] + off); cc.lineTo(nx[k][0] + off, nx[k][1] + off); }
+      });
+      cc.stroke();
+    };
+    stroke('rgba(0,0,0,.45)', 2, 1);
+    stroke('rgba(255,255,255,.9)', 1, 0);
+    const g = cc.createRadialGradient(impact[0], impact[1], 0, impact[0], impact[1], glow * p + .1);
+    g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    cc.fillStyle = g; cc.beginPath(); cc.arc(impact[0], impact[1], glow * p + .1, 0, 7); cc.fill();
+  }
+  function crack(e) {
+    const r = glass.getBoundingClientRect(), w = r.width, h = r.height;
+    crackCv.width = w * DPR; crackCv.height = h * DPR;
+    const ix = e && e.clientX ? e.clientX - r.left : w * .55, iy = e && e.clientY ? e.clientY - r.top : h * .4;
+    impact = [ix, iy];
+    rays = makeRays(w, h, ix, iy);
+    ringMask = rays.map(() => RADII.map(() => Math.random() > .3));
+    cracksNorm = { rays: rays.map((ray) => ray.map(([x, y]) => [x / w, y / h])), ringMask };
+    sCrack();
+    if (reduce) return drawCracks(w, h, 1);
+    const t = performance.now();
+    (function grow(now) { const p = Math.min(1, (now - t) / 380); drawCracks(w, h, p); if (p < 1) requestAnimationFrame(grow); })(t);
+  }
+
+  const fx = $('#shards'), fc = fx.getContext('2d');
+  function shatter() {
+    const r = glass.getBoundingClientRect(), w = r.width, h = r.height, diag = Math.hypot(w, h);
+    // render the cracked photo once, then cut it into shard sprites
+    const off = document.createElement('canvas'); off.width = w * DPR; off.height = h * DPR;
+    const o = off.getContext('2d'); o.scale(DPR, DPR);
+    const iw = photo.naturalWidth || 1, ih = photo.naturalHeight || 1, s = Math.max(w / iw, h / ih);
+    o.filter = 'grayscale(.55) contrast(1.05) brightness(.9)';
+    o.drawImage(photo, (w - iw * s) / 2, (h - ih * s) * .28, iw * s, ih * s);
+    o.filter = 'none';
+    o.drawImage(crackCv, 0, 0, w, h);
+    const shards = [];
+    rays.forEach((ray, i) => {
+      const nx = rays[(i + 1) % rays.length];
+      for (let k = 0; k < RADII.length - 1; k++) {
+        const poly = [ray[k], ray[k + 1], nx[k + 1], nx[k]];
+        let x0 = Math.max(0, Math.min(...poly.map((p) => p[0]))), x1 = Math.min(w, Math.max(...poly.map((p) => p[0])));
+        let y0 = Math.max(0, Math.min(...poly.map((p) => p[1]))), y1 = Math.min(h, Math.max(...poly.map((p) => p[1])));
+        if (x1 - x0 < 2 || y1 - y0 < 2) continue;
+        const sw = x1 - x0, sh = y1 - y0, sp = document.createElement('canvas');
+        sp.width = Math.ceil(sw * DPR); sp.height = Math.ceil(sh * DPR);
+        const q = sp.getContext('2d'); q.scale(DPR, DPR); q.translate(-x0, -y0);
+        q.beginPath(); poly.forEach(([x, y], j) => j ? q.lineTo(x, y) : q.moveTo(x, y)); q.closePath();
+        q.save(); q.clip(); q.drawImage(off, 0, 0, w, h);
+        q.fillStyle = 'rgba(255,255,255,.07)'; q.fill(); q.restore();
+        q.strokeStyle = 'rgba(255,255,255,.55)'; q.lineWidth = 1; q.stroke();
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, dx = cx - impact[0], dy = cy - impact[1], dist = Math.hypot(dx, dy) || 1;
+        const push = 60 + 220 * (1 - Math.min(1, dist / diag));
+        shards.push({ sp, sw, sh, x: r.left + cx, y: r.top + cy, vx: dx / dist * push + (Math.random() - .5) * 60, vy: dy / dist * push * .6 - 40 - Math.random() * 120, rot: 0, vr: (Math.random() - .5) * 6, delay: dist / diag * .35 });
+      }
+    });
+    glass.classList.add('broken');
+    sShatter();
+    if (reduce || !shards.length) return;
+    fx.width = innerWidth * DPR; fx.height = innerHeight * DPR;
+    let last = performance.now(), el = 0;
+    (function fall(now) {
+      const dt = Math.min(.033, (now - last) / 1000); last = now; el += dt;
+      fc.setTransform(1, 0, 0, 1, 0, 0); fc.clearRect(0, 0, fx.width, fx.height);
+      let alive = 0;
+      for (const p of shards) {
+        if (el > p.delay) { p.vy += 1700 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; }
+        if (p.y - p.sh > innerHeight + 40) continue;
+        alive++;
+        fc.setTransform(DPR, 0, 0, DPR, 0, 0); fc.translate(p.x, p.y); fc.rotate(p.rot);
+        fc.globalAlpha = Math.max(0, Math.min(1, 1.6 - el / 1.4));
+        fc.drawImage(p.sp, -p.sw / 2, -p.sh / 2, p.sw, p.sh);
+      }
+      fc.globalAlpha = 1;
+      if (alive && el < 3.2) requestAnimationFrame(fall); else { fc.setTransform(1, 0, 0, 1, 0, 0); fc.clearRect(0, 0, fx.width, fx.height); }
+    })(last);
+  }
+  function hitGlass(e) {
+    if (glassState === 0) { crack(e); glassState = 1; $('#tapHint').textContent = 'once more'; }
+    else if (glassState === 1) { shatter(); glassState = 2; $('#tapHint').style.visibility = 'hidden'; goldDrawn = false; }
+  }
+  glass.addEventListener('click', hitGlass);
+  glass.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hitGlass(null); } });
+
+  /* ---------- the same cracks come back in gold ---------- */
+  const gold = $('#gold'); let goldDrawn = false;
+  function drawGold() {
+    if (goldDrawn) return; goldDrawn = true;
+    if (!cracksNorm) {
+      const rs = makeRays(300, 400, 165, 160);
+      cracksNorm = { rays: rs.map((ray) => ray.map(([x, y]) => [x / 300, y / 400])), ringMask: rs.map(() => RADII.map(() => Math.random() > .35)) };
+    }
+    const P = ([x, y]) => `${(x * 300).toFixed(1)} ${(y * 400).toFixed(1)}`;
+    let d = [];
+    cracksNorm.rays.forEach((ray, i) => {
+      d.push('M' + ray.map(P).join(' L'));
+      const nx = cracksNorm.rays[(i + 1) % cracksNorm.rays.length];
+      for (let k = 1; k <= 3; k++) if (cracksNorm.ringMask[i][k]) d.push(`M${P(ray[k])} L${P(nx[k])}`);
+    });
+    gold.innerHTML = d.map((p) => `<path pathLength="1" d="${p}"/>`).join('');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      gold.querySelectorAll('path').forEach((p, i) => { p.style.transitionDelay = `${.35 + i * .07}s`; p.classList.add('drawn'); });
+    }));
+  }
+
+  /* ---------- the end: the whole page cracks, shatters, and falls away ---------- */
+  const stage = $('#stage'), farewell = $('#farewell'), ca = $('#crackAll'), cac = ca.getContext('2d');
+  let ending = false;
+  function showFarewell() {
+    document.body.classList.add('ended');
+    farewell.classList.add('in'); farewell.removeAttribute('aria-hidden');
+    if (!reduce) for (let i = 0; i < (phone ? 14 : 24); i++) {
+      const m = document.createElement('i'); m.className = 'mote';
+      m.style.left = Math.random() * 100 + '%';
+      m.style.animationDuration = 7 + Math.random() * 8 + 's';
+      m.style.animationDelay = Math.random() * 8 + 's';
+      farewell.appendChild(m);
+    }
+    // let the music settle down underneath the last words
+    const fade = setInterval(() => { audio.volume = Math.max(.25, audio.volume - .02); if (audio.volume <= .25) clearInterval(fade); }, 140);
+    setTimeout(() => $('#again').focus({ preventScroll: true }), 3500);
+  }
+  function letGo(e) {
+    if (ending) return; ending = true;
+    leaves.forEach((l) => l.querySelectorAll('video').forEach((v) => v.pause()));
+    stage.setAttribute('aria-hidden', 'true');
+    if (reduce) { stage.classList.add('gone'); sShatter(); return showFarewell(); }
+
+    const W = innerWidth, H = innerHeight, diag = Math.hypot(W, H);
+    const ix = e && e.clientX ? e.clientX : W / 2, iy = e && e.clientY ? e.clientY : H * .6;
+    const n = phone ? 9 : 12, base = Math.random() * Math.PI * 2, rs = [];
+    for (let i = 0; i < n; i++) {
+      const a = base + i / n * Math.PI * 2 + (Math.random() - .5) * .35;
+      rs.push(RADII.map((r, k) => { const aa = a + (k ? (Math.random() - .5) * .16 : 0); return [ix + Math.cos(aa) * r * diag * 1.3, iy + Math.sin(aa) * r * diag * 1.3]; }));
+    }
+    const mask = rs.map(() => RADII.map(() => Math.random() > .25));
+
+    // 1. cracks race out across the whole screen
+    ca.width = W * DPR; ca.height = H * DPR;
+    sCrack(); setTimeout(sCrack, 260);
+    const t = performance.now();
+    (function grow(now) { const p = Math.min(1, (now - t) / 650); paintCracks(cac, rs, mask, [ix, iy], W, H, p, 60); if (p < 1) requestAnimationFrame(grow); })(t);
+
+    // 2. then everything breaks into pieces that fall
+    setTimeout(() => {
+      const tmpl = stage.cloneNode(true);
+      tmpl.removeAttribute('id'); tmpl.removeAttribute('aria-hidden'); tmpl.classList.add('piece');
+      tmpl.querySelectorAll('video,audio,canvas').forEach((x) => x.remove());
+      tmpl.querySelectorAll('.leaf').forEach((l, i) => { if (i !== cur && i !== cur - 1) l.remove(); });
+      tmpl.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+      const wreck = document.createElement('div'); wreck.className = 'wreck'; wreck.setAttribute('aria-hidden', 'true');
+      const ringPairs = [[0, 2], [2, 4], [4, 5]];
+      rs.forEach((ray, i) => {
+        const nx = rs[(i + 1) % n];
+        ringPairs.forEach(([k0, k1]) => {
+          const poly = [ray[k0], ray[k1], nx[k1], nx[k0]];
+          const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+          if (Math.max(...xs) < 0 || Math.min(...xs) > W || Math.max(...ys) < 0 || Math.min(...ys) > H) return;
+          const pts = poly.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',');
+          const piece = tmpl.cloneNode(true);
+          piece.style.clipPath = piece.style.webkitClipPath = `polygon(${pts})`;
+          piece.insertAdjacentHTML('beforeend', `<svg style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"><polygon points="${poly.map((p) => p.join(',')).join(' ')}" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.75)" stroke-width="2"/></svg>`);
+          const cx = Math.max(0, Math.min(W, xs.reduce((a, b) => a + b) / 4)), cy = Math.max(0, Math.min(H, ys.reduce((a, b) => a + b) / 4));
+          const dx = cx - ix, dy = cy - iy, dist = Math.hypot(dx, dy) || 1, near = 1 - Math.min(1, dist / diag);
+          const push = 60 + 260 * near, rot = (Math.random() - .5) * 70;
+          piece.style.transformOrigin = `${cx}px ${cy}px`;
+          piece.animate([
+            { transform: 'none', opacity: 1 },
+            { transform: `translate(${dx / dist * push * .35}px,${-30 - Math.random() * 70 * near}px) rotate(${rot * .2}deg)`, opacity: 1, offset: .18 },
+            { transform: `translate(${dx / dist * push}px,${H * 1.1 + Math.random() * 200}px) rotate(${rot}deg)`, opacity: .2 }
+          ], { duration: 1500 + Math.random() * 700, delay: (1 - near) * 380, easing: 'cubic-bezier(.45,0,.9,.55)', fill: 'both' });
+          wreck.appendChild(piece);
+        });
+      });
+      document.body.appendChild(wreck);
+      stage.classList.add('gone');
+      cac.setTransform(1, 0, 0, 1, 0, 0); cac.clearRect(0, 0, ca.width, ca.height);
+      sShatter(); setTimeout(sShatter, 180);
+      setTimeout(showFarewell, 1900);
+      setTimeout(() => wreck.remove(), 3400);
+    }, 1050);
+  }
+  $('#letGo').addEventListener('click', letGo);
+})();
+</script>
+</body>
+</html>

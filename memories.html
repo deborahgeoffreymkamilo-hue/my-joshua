@@ -236,8 +236,8 @@ body.ended{--tint:#000}
         <p class="ch-num">Chapter One</p>
         <h2>The Light</h2>
         <div class="media"><div class="stack" id="stack" role="button" tabindex="0" aria-label="Shuffle the photos">
-          <div class="polaroid"><img src="media/memory-3.jpg" alt="Joshua tipping his cap and laughing, next to me pulling a face"><span>the faces we pulled</span></div>
-          <div class="polaroid"><img src="media/memory-2.jpg" alt="Joshua smiling while I give a thumbs up"><span>thumbs up, always</span></div>
+          <div class="polaroid"><img src="media/memory-3.jpg" alt="Brian tipping his cap and laughing, next to me pulling a face"><span>the faces we pulled</span></div>
+          <div class="polaroid"><img src="media/memory-2.jpg" alt="Brian smiling while I give a thumbs up"><span>thumbs up, always</span></div>
           <div class="polaroid"><img src="media/memory-1.jpg" alt="The two of us in the afternoon sun"><span>sun in our eyes</span></div>
         </div></div>
         <p class="tap-hint">tap the photos</p>
@@ -337,7 +337,7 @@ body.ended{--tint:#000}
   <div class="inner">
     <p class="kicker">the last page</p>
     <h1>Nothing but the best.</h1>
-    <p>Wherever your next chapter takes you, Joshua, I wish you nothing but the best: good days, open doors, real peace, and people who see the gold in you.</p>
+    <p>Wherever your next chapter takes you, Brian, I wish you nothing but the best: good days, open doors, real peace, and people who see the gold in you.</p>
     <span class="bye">always rooting for you</span>
     <button class="again" id="again">Read it again</button>
   </div>
@@ -376,8 +376,8 @@ body.ended{--tint:#000}
   /* ---------- music: the local song if present, otherwise the official preview ---------- */
   const audio = $('#audio'), musicBtn = $('#music');
   const isHosted = location.hostname.endsWith('github.io');
-  const localTrack = 'Emeli%20Sand%C3%A9%20-%20Read%20All%20About%20It%20(pt%20III)%20%5BLyrics%20On%20Screen%5D%20(1).mp3';
-  const preview = 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f1/28/be/f128bef3-2686-d654-5ba4-40fcb8f26c91/mzaf_2146816867390615077.plus.aac.p.m4a';
+  const localTrack = 'Bc%20Tray%20-%20Hurting%20Lyrics%20(1).mp3';
+  const preview = 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/20/5f/3b/205f3b1f-7c60-9d28-2718-bebef7716f01/mzaf_11286823269994418191.plus.aac.p.m4a';
   let triedPreview = isHosted;
   audio.src = isHosted ? preview : localTrack;
   audio.addEventListener('error', () => { if (!triedPreview) { triedPreview = true; audio.src = preview; audio.play().catch(() => {}); } else musicBtn.hidden = true; });

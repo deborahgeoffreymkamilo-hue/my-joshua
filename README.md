@@ -31,3 +31,5 @@ In the repository's **Settings → Pages**, select the `main` branch and `/ (roo
 6. **Letting Go**: tap *Let it all go* and the whole page cracks, shatters and falls away, leaving a last message: nothing but the best.
 
 Swipe, use the arrow buttons or use the keyboard arrows. The photos and videos are in `media/`.
+
+The music is "Hurting" by Bc Tray. Opened locally it plays the MP3 from this folder (kept out of Git like the other song); the hosted page plays the official Apple preview.

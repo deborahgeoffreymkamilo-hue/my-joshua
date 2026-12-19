@@ -26,8 +26,8 @@ button:focus-visible,a:focus-visible,.glass:focus-visible{outline:2px solid var(
 
 /* ambient light that changes colour with each chapter */
 .ambient{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 50% 45%,color-mix(in srgb,var(--tint) 55%,transparent),transparent 70%),radial-gradient(ellipse at 50% 120%,#000 20%,transparent 60%);transition:--tint 1.6s ease}
-body[data-ch="0"]{--tint:#5a1e2c} body[data-ch="1"]{--tint:#7a4a22} body[data-ch="2"]{--tint:#2c3a52}
-body[data-ch="3"]{--tint:#2a2f3a} body[data-ch="4"]{--tint:#26303d} body[data-ch="5"]{--tint:#7a5a1c} body[data-ch="6"]{--tint:#6b3a2a}
+body[data-ch="0"]{--tint:#4a1a26} body[data-ch="1"]{--tint:#6a4422} body[data-ch="2"]{--tint:#22304a}
+body[data-ch="3"]{--tint:#262b36} body[data-ch="4"]{--tint:#1f2a3c} body[data-ch="5"]{--tint:#1c2430} body[data-ch="6"]{--tint:#5a461c} body[data-ch="7"]{--tint:#3a2430}
 body.ended{--tint:#000}
 .grain{position:fixed;inset:-50%;pointer-events:none;opacity:.07;background-image:radial-gradient(#fff 1px,transparent 1.2px);background-size:3px 3px;mix-blend-mode:overlay}
 
@@ -104,14 +104,35 @@ body.ended{--tint:#000}
 .stack .polaroid.away{transform:translate(40%,-90%) rotate(18deg);opacity:0}
 .stack .polaroid span{font-size:6.4cqw}
 
-/* chapter two: the fading rose */
-.rose{position:relative;height:100%;width:51cqw}
-.rose img{width:100%;height:100%;object-fit:cover;border-radius:50% 50% 6px 6px/38% 38% 6px 6px;filter:grayscale(.75) contrast(.95) brightness(.95);transition:filter 6s ease;box-shadow:0 12px 30px #0003}
-.leaf.current .rose img{filter:grayscale(1) contrast(.9) brightness(.85)}
-.petal{position:absolute;top:30%;left:50%;width:4.5cqw;height:6cqw;border-radius:80% 10% 80% 10%;background:radial-gradient(circle at 30% 30%,#b04a55,#6e1f2b);opacity:0}
-.leaf.current .petal{animation:fall 5.5s ease-in infinite}
-.petal:nth-child(2){left:38%;animation-delay:1.4s!important}.petal:nth-child(3){left:60%;animation-delay:2.8s!important}.petal:nth-child(4){left:46%;animation-delay:4.1s!important}
-@keyframes fall{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.9}100%{opacity:0;transform:translate(-9cqw,62cqw) rotate(260deg)}}
+/* chapter two: messages that were never answered */
+.phone{position:relative;height:100%;width:50cqw;border-radius:6cqw;padding:3cqw 3cqw 4cqw;background:linear-gradient(160deg,#1d2230,#0e1118);box-shadow:0 14px 30px #0005,inset 0 0 0 1.2cqw #2a2f3c;display:flex;flex-direction:column;justify-content:flex-end;gap:1.6cqw;overflow:hidden;text-align:left}
+.ph-top{position:absolute;top:3.4cqw;left:0;right:0;text-align:center;font:600 2.7cqw/1 var(--body);color:#c9cfdc;letter-spacing:.04em}
+.ph-top small{display:block;margin-top:.8cqw;font-weight:400;font-size:2.1cqw;color:#7d8597}
+.bub{align-self:flex-end;max-width:84%;padding:1.5cqw 2.6cqw;border-radius:3cqw 3cqw .8cqw 3cqw;background:#3b6fd6;color:#fff;font:400 2.7cqw/1.3 var(--body);opacity:0;transform:translateY(2cqw)}
+.seen{align-self:flex-end;font:500 2cqw/1 var(--body);color:#7d8597;opacity:0;margin-top:-.6cqw}
+.typing{align-self:flex-start;display:flex;gap:.9cqw;padding:2cqw 2.6cqw;border-radius:3cqw;background:#2b303c;opacity:0}
+.typing i{width:1.3cqw;height:1.3cqw;border-radius:50%;background:#9aa2b3;animation:dot 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes dot{50%{opacity:.25;transform:translateY(-.5cqw)}}
+.missed{align-self:center;margin-top:1.4cqw;font:500 2.2cqw/1 var(--body);color:#e0606b;opacity:0}
+.leaf.current .bub,.leaf.current .seen,.leaf.current .missed{animation:pop .6s var(--d) ease forwards}
+.leaf.current .typing{animation:typingGone 4s var(--d) ease forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+@keyframes typingGone{0%{opacity:0}12%,70%{opacity:1}100%{opacity:0}}
+
+/* chapter four: the letter that was never sent */
+.letter{position:relative;width:96%;height:80cqw;margin:5cqw 0 3cqw;flex:none;padding:3cqw 5cqw;text-align:left;transform:rotate(-1.2deg);background:repeating-linear-gradient(#0000 0 8.4cqw,#8fa6c455 8.4cqw calc(8.4cqw + 1px)) 0 3cqw/100% 100% no-repeat,#f8f4ea;box-shadow:0 10px 24px #0003;font:400 6.4cqw/8.4cqw var(--hand);color:#283652;overflow:hidden}
+.letter .l{display:block;position:relative;width:max-content;max-width:100%;opacity:0;white-space:nowrap}
+.letter .l::after{content:"";position:absolute;left:-3%;top:52%;height:.09em;width:0;background:#283652;border-radius:2px;transform:rotate(-1.5deg);transition:width .5s ease}
+.leaf.current .letter .l{animation:write 1s var(--d) ease forwards}
+.leaf.current .letter .l.x::after{width:106%;transition-delay:calc(var(--d) + 1.3s)}
+@keyframes write{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
+.stain{position:absolute;width:20cqw;height:16cqw;right:12cqw;bottom:14cqw;border-radius:50%;background:radial-gradient(ellipse,#6b86b022,#6b86b014 55%,#0000 70%);filter:blur(1px)}
+.stain.two{width:12cqw;height:10cqw;right:30cqw;bottom:30cqw}
+
+/* rain that gets heavier as the book goes on */
+#rain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+
 .fade{transition:filter 3s ease,opacity 3s ease}
 .leaf.current .fade{filter:blur(1.4px);opacity:.45;transition-delay:2.5s}
 .leaf.current .fade:nth-of-type(2){transition-delay:4s}
@@ -126,7 +147,7 @@ body.ended{--tint:#000}
 /* chapter three: the glass */
 .frame{height:84cqw;aspect-ratio:3/4;padding:2.4cqw;margin:5cqw 0 4cqw;flex:none;background:linear-gradient(135deg,#7a5a32,#3d2a17 40%,#8d6a3d 60%,#2f2012);border-radius:3px;box-shadow:0 14px 30px #0005,inset 0 0 0 1px #ffffff22}
 .glass{position:relative;width:100%;height:100%;overflow:hidden;background:#1b1714;cursor:pointer;border-radius:1px}
-.glass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;filter:grayscale(.55) contrast(1.05) brightness(.9)}
+.glass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:6% 40%;filter:grayscale(.55) contrast(1.05) brightness(.9)}
 .glass canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .glass .sheen{position:absolute;inset:-40%;background:linear-gradient(115deg,#0000 42%,#ffffff40 48%,#ffffff12 52%,#0000 58%);animation:sheen 5s ease-in-out infinite;pointer-events:none}
 @keyframes sheen{0%,40%{transform:translateX(-45%)}100%{transform:translateX(45%)}}
@@ -201,14 +222,15 @@ body.ended{--tint:#000}
 <body data-ch="0">
 <div class="ambient"></div>
 <div class="grain"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
 
 <!-- ===== Opening: silk you pull aside ===== -->
 <section class="intro" id="intro">
   <canvas id="silk" aria-hidden="true"></canvas>
   <div class="intro-copy">
     <p class="kicker">a book of memories</p>
-    <h1 id="headline">Some pages still ache. <em>We kept them anyway.</em></h1>
-    <p>Not every chapter was gentle. Pull the silk aside, and we'll turn the pages slowly: the bright ones, the bruised ones, and what grew in the cracks.</p>
+    <h1 id="headline">I kept every page. <em>Even the ones that hurt.</em></h1>
+    <p>Some of these still hurt to look at. Pull the silk aside slowly. I'll show you the bright ones first, before it gets hard.</p>
     <button class="pull" id="pull">Pull the silk aside</button>
   </div>
   <button class="skip" id="skip">skip the opening</button>
@@ -224,7 +246,7 @@ body.ended{--tint:#000}
       <div class="face front cover">
         <p class="ch-num">a book of memories</p>
         <h2>The Chapters<br>We Kept</h2>
-        <p>Some golden, some bruised,<br>all of them ours.</p>
+        <p>Some golden, most of them bruised.<br>I kept them, even when you didn't.</p>
         <span class="folio">turn the page</span>
       </div>
       <div class="face back"><div class="note">It started with light.</div><div class="ornament"></div></div>
@@ -241,10 +263,10 @@ body.ended{--tint:#000}
           <div class="polaroid"><img src="media/memory-1.jpg" alt="The two of us in the afternoon sun"><span>sun in our eyes</span></div>
         </div></div>
         <p class="tap-hint">tap the photos</p>
-        <p>These ones we keep exactly as they were: the afternoon sun, the silly faces, the laughing. Good memories, and they stay good.</p>
+        <p>These I keep exactly as they were: the afternoon sun, the silly faces, the way you laughed. I didn't know then how tightly I'd be holding on to them.</p>
         <span class="folio">— 1 —</span>
       </div>
-      <div class="face back"><div class="note">Then, without asking, it got quiet.</div><div class="ornament"></div></div>
+      <div class="face back"><div class="note">Then, without warning, you went quiet.</div><div class="ornament"></div></div>
     </div>
 
     <!-- II. The Quiet Year -->
@@ -252,11 +274,19 @@ body.ended{--tint:#000}
       <div class="face front">
         <p class="ch-num">Chapter Two</p>
         <h2>The Quiet Year</h2>
-        <div class="media"><div class="rose"><img src="rose.jpg" alt="A red rose losing its colour"><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i></div></div>
-        <p>Not every page was kind. There were <span class="fade">calls that never came</span>, and <span class="fade">nights longer than they should have been</span>. We don't tear those pages out. They are part of the story too.</p>
+        <div class="media"><div class="phone" role="img" aria-label="Messages to Brian, delivered and never answered, and a missed call">
+          <div class="ph-top">Brian<small>last seen a long time ago</small></div>
+          <div class="bub" style="--d:.4s">are you okay?</div>
+          <div class="bub" style="--d:1.3s">I miss you</div>
+          <div class="bub" style="--d:2.2s">please just call me</div>
+          <div class="seen" style="--d:2.9s">Delivered</div>
+          <div class="typing" style="--d:3.8s"><i></i><i></i><i></i></div>
+          <div class="missed" style="--d:8s">✆ Missed call · 2:14 AM</div>
+        </div></div>
+        <p>Some pages weren't kind. There were <span class="fade">calls that never came</span>, messages left on delivered, and <span class="fade">nights longer than they should have been</span>. I don't tear those pages out. I just stopped reading them out loud.</p>
         <span class="folio">— 2 —</span>
       </div>
-      <div class="face back"><div class="note">Some of it we only see through a blur now.</div><div class="ornament"></div></div>
+      <div class="face back"><div class="note">Some of it I can only see through a blur now.</div><div class="ornament"></div></div>
     </div>
 
     <!-- III. The Blur -->
@@ -268,41 +298,62 @@ body.ended{--tint:#000}
           <div class="reel"><video src="media/blur-1.mp4" muted loop playsinline preload="metadata" aria-label="A blurred video memory"></video></div>
           <div class="reel"><video src="media/blur-2.mp4" muted loop playsinline preload="metadata" aria-label="A blurred video memory"></video></div>
         </div>
-        <p>Some moments still move, but we can't see them clearly anymore. We let them stay soft at the edges.</p>
+        <p>These still move, but I can't see you clearly anymore. Maybe that's mercy. Maybe that's just what time does.</p>
         <span class="folio">— 3 —</span>
       </div>
-      <div class="face back"><div class="note">We kept the hard parts behind glass.</div><div class="ornament"></div></div>
+      <div class="face back"><div class="note">Things I wrote and never sent.</div><div class="ornament"></div></div>
+    </div>
+
+    <!-- IV. Unsent -->
+    <div class="leaf">
+      <div class="face front">
+        <p class="ch-num">Chapter Four</p>
+        <h2>Unsent</h2>
+        <div class="letter">
+          <span class="l" style="--d:.3s">Brian,</span>
+          <span class="l x" style="--d:1s">I miss you.</span>
+          <span class="l x" style="--d:2.1s">Was any of it real?</span>
+          <span class="l x" style="--d:3.2s">Please just call me.</span>
+          <span class="l x" style="--d:4.3s">I'm fine, honestly.</span>
+          <span class="l" style="--d:5.6s">I hope you're happy.</span>
+          <span class="l" style="--d:6.6s">I really do.</span>
+          <i class="stain"></i><i class="stain two"></i>
+        </div>
+        <p>Written a hundred times. Never sent.</p>
+        <span class="folio">— 4 —</span>
+      </div>
+      <div class="face back"><div class="note">So I kept the rest behind glass.</div><div class="ornament"></div></div>
     </div>
 
     <!-- IV. The Glass -->
     <div class="leaf">
       <div class="face front">
-        <p class="ch-num">Chapter Four</p>
+        <p class="ch-num">Chapter Five</p>
         <h2>The Glass</h2>
         <div class="frame">
           <div class="glass" id="glass" role="button" tabindex="0" aria-label="Tap the glass">
-            <div class="hidden-note">Some things have to break before we can reach what's behind them.<b>you, still here</b></div>
-            <img src="joshua.jpg" alt="">
+            <div class="hidden-note">It had to break before I could stop holding it so tight.<b>still, you</b></div>
+            <img src="media/memory-2.jpg" alt="">
             <canvas></canvas>
             <div class="sheen"></div>
             <div class="flash"></div>
           </div>
         </div>
         <p class="tap-hint" id="tapHint">tap the glass</p>
-        <p>For a long time we kept everything polished, careful and out of reach.</p>
-        <span class="folio">— 4 —</span>
+        <p>For a long time I kept everything polished and out of reach, so it couldn't hurt me again.</p>
+        <span class="folio">— 5 —</span>
       </div>
-      <div class="face back"><div class="note">But broken isn't the end of a thing.</div><div class="ornament"></div></div>
+      <div class="face back"><div class="note">Broken isn't the end of a thing. It just never looks the same again.</div><div class="ornament"></div></div>
     </div>
 
     <!-- V. Gold in the Cracks -->
     <div class="leaf">
       <div class="face front">
-        <p class="ch-num">Chapter Five</p>
+        <p class="ch-num">Chapter Six</p>
         <h2>Gold in the Cracks</h2>
-        <div class="frame mended"><div class="glass"><img src="joshua.jpg" alt="The same photo, mended with gold lines"><svg id="gold" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
-        <p>In Japan, broken bowls are mended with gold. The cracks aren't hidden; they become the most beautiful part. That is what the hard years did to you.</p>
-        <span class="folio">— 5 —</span>
+        <div class="frame mended"><div class="glass"><img src="media/memory-2.jpg" alt="The same photo of us, mended with gold lines"><svg id="gold" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
+        <p>In Japan, broken bowls are mended with gold, and the cracks are never hidden. That's what you left me with: whole again, but never the way it was.</p>
+        <span class="folio">— 6 —</span>
       </div>
       <div class="face back"><div class="note">And so, the last page.</div><div class="ornament"></div></div>
     </div>
@@ -311,9 +362,9 @@ body.ended{--tint:#000}
     <div class="leaf">
       <div class="face front ending">
         <span class="ribbon"></span>
-        <p class="ch-num" style="position:relative">Chapter Six</p>
+        <p class="ch-num" style="position:relative">Chapter Seven</p>
         <h2>Letting Go</h2>
-        <p>Every book has a last page. The good memories stay good, the blurry ones stay soft, and the rest we let fall away.</p>
+        <p>Every book has a last page. I'm keeping the good memories good and leaving the blurry ones soft. The rest I have to let fall, even you.</p>
         <p class="sign">thank you, for all of it</p>
         <button class="again" id="letGo">Let it all go</button>
       </div>
@@ -337,8 +388,8 @@ body.ended{--tint:#000}
   <div class="inner">
     <p class="kicker">the last page</p>
     <h1>Nothing but the best.</h1>
-    <p>Wherever your next chapter takes you, Brian, I wish you nothing but the best: good days, open doors, real peace, and people who see the gold in you.</p>
-    <span class="bye">always rooting for you</span>
+    <p>It hurts to write this, Brian. But wherever your next chapter takes you, even if I'm not in it, I wish you nothing but the best: good days, open doors, real peace, and someone who sees the gold in you the way I did.</p>
+    <span class="bye">goodbye, Brian</span>
     <button class="again" id="again">Read it again</button>
   </div>
 </section>
@@ -439,9 +490,35 @@ body.ended{--tint:#000}
   $('#pull').addEventListener('click', () => openBook(true));
   $('#skip').addEventListener('click', () => openBook(false));
 
+  /* ---------- rain that falls harder with every page ---------- */
+  const rain = $('#rain'), rc = rain.getContext('2d');
+  let rainLevel = .12, drops = [];
+  const sizeRain = () => { rain.width = innerWidth * DPR; rain.height = innerHeight * DPR; };
+  const drop = (anywhere) => ({ x: Math.random() * (innerWidth + 120) - 40, y: anywhere ? Math.random() * innerHeight : -30 - Math.random() * innerHeight * .3, v: 9 + Math.random() * 8, l: 12 + Math.random() * 18, a: Math.random() < .5 });
+  function rainTick() {
+    requestAnimationFrame(rainTick);
+    if (document.hidden) return;
+    const W = innerWidth, H = innerHeight, want = Math.round((phone ? 80 : 170) * rainLevel);
+    while (drops.length < want) drops.push(drop(true));
+    if (drops.length > want) drops.length = want;
+    rc.setTransform(DPR, 0, 0, DPR, 0, 0); rc.clearRect(0, 0, W, H); rc.lineWidth = 1;
+    [true, false].forEach((pass) => {
+      rc.strokeStyle = pass ? 'rgba(190,205,232,.32)' : 'rgba(190,205,232,.16)';
+      rc.beginPath();
+      for (const d of drops) {
+        if (d.a !== pass) continue;
+        d.y += d.v; d.x -= d.v * .16;
+        if (d.y - d.l > H) Object.assign(d, drop(false));
+        rc.moveTo(d.x, d.y); rc.lineTo(d.x + d.l * .16, d.y - d.l);
+      }
+      rc.stroke();
+    });
+  }
+  if (!reduce) { sizeRain(); addEventListener('resize', sizeRain); requestAnimationFrame(rainTick); }
+
   /* ---------- the book: real 3D page turns ---------- */
   const book = $('#book'), leaves = [...book.querySelectorAll('.leaf')], N = leaves.length;
-  const labels = ['The Chapters We Kept', 'I · The Light', 'II · The Quiet Year', 'III · The Blur', 'IV · The Glass', 'V · Gold in the Cracks', 'VI · Letting Go'];
+  const labels = ['The Chapters We Kept', 'I · The Light', 'II · The Quiet Year', 'III · The Blur', 'IV · Unsent', 'V · The Glass', 'VI · Gold in the Cracks', 'VII · Letting Go'];
   const goldLeaf = leaves.findIndex((l) => l.querySelector('#gold'));
   const dots = $('#dots'); leaves.forEach(() => dots.appendChild(document.createElement('i')));
   let cur = 0, lastTurn = 0;
@@ -460,6 +537,7 @@ body.ended{--tint:#000}
     [...dots.children].forEach((d, i) => d.classList.toggle('on', i === cur));
     $('#prev').disabled = cur === 0; $('#next').disabled = cur === N - 1;
     if (cur === goldLeaf) drawGold();
+    rainLevel = .12 + cur / (N - 1) * .88;
     // the blurred videos only play while their page is open
     leaves.forEach((l, i) => l.querySelectorAll('video').forEach((v) => { if (i === cur) v.play().catch(() => {}); else v.pause(); }));
   }
@@ -550,7 +628,7 @@ body.ended{--tint:#000}
     sCrack();
     if (reduce) return drawCracks(w, h, 1);
     const t = performance.now();
-    (function grow(now) { const p = Math.min(1, (now - t) / 380); drawCracks(w, h, p); if (p < 1) requestAnimationFrame(grow); })(t);
+    (function grow(now) { const p = Math.max(0, Math.min(1, (now - t) / 380)); drawCracks(w, h, p); if (p < 1) requestAnimationFrame(grow); })(t);
   }
 
   const fx = $('#shards'), fc = fx.getContext('2d');
@@ -561,7 +639,7 @@ body.ended{--tint:#000}
     const o = off.getContext('2d'); o.scale(DPR, DPR);
     const iw = photo.naturalWidth || 1, ih = photo.naturalHeight || 1, s = Math.max(w / iw, h / ih);
     o.filter = 'grayscale(.55) contrast(1.05) brightness(.9)';
-    o.drawImage(photo, (w - iw * s) / 2, (h - ih * s) * .28, iw * s, ih * s);
+    o.drawImage(photo, (w - iw * s) * .06, (h - ih * s) * .4, iw * s, ih * s);
     o.filter = 'none';
     o.drawImage(crackCv, 0, 0, w, h);
     const shards = [];
@@ -637,7 +715,7 @@ body.ended{--tint:#000}
   const stage = $('#stage'), farewell = $('#farewell'), ca = $('#crackAll'), cac = ca.getContext('2d');
   let ending = false;
   function showFarewell() {
-    document.body.classList.add('ended');
+    document.body.classList.add('ended'); rainLevel = .55;
     farewell.classList.add('in'); farewell.removeAttribute('aria-hidden');
     if (!reduce) for (let i = 0; i < (phone ? 14 : 24); i++) {
       const m = document.createElement('i'); m.className = 'mote';
@@ -669,7 +747,7 @@ body.ended{--tint:#000}
     ca.width = W * DPR; ca.height = H * DPR;
     sCrack(); setTimeout(sCrack, 260);
     const t = performance.now();
-    (function grow(now) { const p = Math.min(1, (now - t) / 650); paintCracks(cac, rs, mask, [ix, iy], W, H, p, 60); if (p < 1) requestAnimationFrame(grow); })(t);
+    (function grow(now) { const p = Math.max(0, Math.min(1, (now - t) / 650)); paintCracks(cac, rs, mask, [ix, iy], W, H, p, 60); if (p < 1) requestAnimationFrame(grow); })(t);
 
     // 2. then everything breaks into pieces that fall
     setTimeout(() => {

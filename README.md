@@ -4,7 +4,7 @@ A responsive birthday magazine made for Joshua, with a cover story, a sealed let
 
 ## Open the page
 
-Open `index.html` in a browser. It redirects to `joshua.html`, which is also available directly.
+Open `index.html` in a browser. It redirects to `memories.html`, the page for Brian. The older birthday edition is still at `joshua.html`.
 
 ## Music
 

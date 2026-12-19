@@ -21,15 +21,20 @@ In the repository's **Settings → Pages**, select the `main` branch and `/ (roo
 
 ## The Chapters We Kept
 
-`memories.html` is a separate memory book. Pull the silk aside (or swipe it) and it folds in half, crumples into a ball and is thrown in a bin. Then you swipe through the pages:
+`memories.html` is a separate memory book. Pull the silk aside (or swipe it) and it folds, crumples and is thrown in a bin. Light blooms, photos rise like lanterns and "every moment we had" appears. Then comes a choice:
 
-- **The beautiful moments we had**: three photos in a stack you tap to shuffle.
-- **A message for you**: an envelope addressed to Brian. Tap it and a letter slides out and writes itself.
-- **The Quiet Year**: messages left on delivered and a missed call.
-- **The Blur**: two video clips that play out of focus.
-- **The Glass**: tap once to crack it and again to shatter it.
-- **Gold in the Cracks**: the same cracks mended in gold.
-- **Letting Go**: tap *Let it all go* and the whole page shatters, leaving a last message: nothing but the best.
+- **Let go**: the screen cracks and shatters into a last message, "Nothing but the best".
+- **Don't let go**: the book of memories opens, and you swipe through the pages:
+  - **The beautiful moments we had**: three photos in a stack you tap to shuffle.
+  - **What you promised**: his promises and what really happened, written line by line over a blurred photo.
+  - **A message for you**: an envelope addressed to Brian. Tap it and blurred memories flash past, then a letter slides out and writes itself.
+  - **The Quiet Year**: messages left on delivered and a missed call.
+  - **The Blur**: two video clips that play out of focus.
+  - **The Glass**: tap once to crack it and again to shatter it.
+  - **Gold in the Cracks**: the same cracks mended in gold.
+  - **Letting Go**: choose *Hold on* or *Let it all go*. Letting go shatters the page into "Nothing but the best".
+
+Message screenshots for the flash go in `media/messages/` and are listed in `SCREENSHOTS` in the script.
 
 Rain falls harder with every page.
 

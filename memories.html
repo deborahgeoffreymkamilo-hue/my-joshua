@@ -204,6 +204,47 @@ body.ended{--tint:#000}
 .vow .gap{display:block;height:4cqw}
 .leaf.current .vow .v{animation:write 1.3s var(--d) ease forwards}
 
+/* Don't let go: rain, photos drifting past, then an envelope */
+.keep{position:fixed;inset:0;z-index:15;opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 1.2s;overflow:hidden}
+.keep.in{opacity:1;visibility:visible}
+.keep-line{position:absolute;top:max(48px,env(safe-area-inset-top));left:0;right:0;margin:0;text-align:center;font:400 clamp(34px,9vw,58px)/1.1 var(--hand);color:var(--silk-hi);text-shadow:0 0 24px #000;opacity:0}
+.keep.in .keep-line{animation:rise 2s .4s var(--ease) forwards}
+.keep.reading .keep-line{animation:none;opacity:0;transition:opacity 1s}
+.drift{position:absolute;left:100%;width:min(58vw,300px);padding:8px 8px 30px;background:#fbf8f2;border-radius:2px;box-shadow:0 18px 50px #000a;opacity:0}
+.drift img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:sepia(.15) saturate(1.05)}
+.drift span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:400 22px/1 var(--hand);color:#4a3a30}
+.keep.in .drift{animation:drift 7.5s linear forwards}
+.drift:nth-of-type(1){top:24%;--r:-6deg}.drift:nth-of-type(2){top:44%;--r:4deg;animation-delay:2.2s!important}.drift:nth-of-type(3){top:30%;--r:-2deg;animation-delay:4.4s!important}
+@keyframes drift{0%{opacity:0;transform:translateX(0) rotate(var(--r))}8%,88%{opacity:1}100%{opacity:0;transform:translateX(calc(-100vw - 110%)) rotate(calc(var(--r) * -1))}}
+.env-box{position:absolute;left:50%;top:54%;width:min(86vw,400px);container-type:inline-size;transform:translate(-50%,-40%);opacity:0;transition:opacity 1.2s ease,transform 1.4s var(--ease);text-align:center}
+.env-box.show{opacity:1;transform:translate(-50%,-50%)}
+.env-box.done{opacity:0;transform:translate(-50%,-60%);pointer-events:none}
+.env-box .tap-hint{color:#d9c3bd!important;font-size:10px!important}
+.bigletter{position:absolute;inset:0;display:grid;place-items:center;padding:20px;opacity:0;visibility:hidden;transition:opacity 1.4s ease,visibility 1.4s}
+.bigletter.in{opacity:1;visibility:visible}
+.paper{position:relative;width:min(92vw,520px);max-height:86vh;max-height:86svh;overflow:auto;padding:30px 26px 28px;border-radius:3px;background:radial-gradient(ellipse at 50% 20%,#fdf8ee,#f1e6d1 80%);box-shadow:0 30px 80px #000c;color:#2f2620;text-align:left;transform:rotate(-.6deg)}
+.paper::before{content:"";position:absolute;inset:10px;border:1px solid #d8ab4e55;pointer-events:none}
+.paper .to,.paper .from{display:block;font:400 clamp(34px,9vw,46px)/1 var(--hand);color:#5a1e2c}
+.paper .from{text-align:right;margin-top:10px}
+.paper p{margin:14px 0 0;font:italic 500 clamp(17px,4.6vw,21px)/1.55 var(--display);color:#3b3029}
+.paper p.strong{font-style:normal;font-weight:600;color:#5a1e2c}
+.paper .pl{opacity:0}
+.bigletter.in .pl{animation:write 1.4s var(--d) ease forwards}
+.paper .keepgo{display:block;margin:24px auto 4px;border:1px solid #5a1e2c55;background:#5a1e2c0d;color:#5a1e2c;border-radius:999px;padding:13px 24px;font:600 11px/1 var(--body);letter-spacing:.24em;text-transform:uppercase}
+
+/* Let go: all three photos together, behind glass, before it shatters */
+.goodbye{position:fixed;inset:0;z-index:15;display:grid;place-items:center;text-align:center;padding:24px;opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 1.2s}
+.goodbye.in{opacity:1;visibility:visible}
+.goodbye.broken{transition:none;visibility:hidden}
+.goodbye .kicker{color:var(--gold)}
+.trio{position:relative;width:min(88vw,520px);padding:12px;margin:0 auto;background:linear-gradient(135deg,#7a5a32,#3d2a17 40%,#8d6a3d 60%,#2f2012);border-radius:3px;box-shadow:0 24px 60px #000b}
+.trio-in{position:relative;display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr 1fr;gap:6px;aspect-ratio:4/3;overflow:hidden;background:#1b1714}
+.trio-in img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.15) saturate(1.05)}
+.trio-in img:first-child{grid-row:span 2}
+.trio-in::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,#0000 42%,#ffffff40 48%,#ffffff12 52%,#0000 58%);animation:sheen 4s ease-in-out infinite}
+.goodbye h2{margin:22px 0 0;font:400 clamp(34px,9vw,54px)/1.1 var(--hand);color:var(--silk-hi)}
+.goodbye .tap{margin-top:14px;font:600 10px/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:#a8918b;animation:breatheText 2.4s ease-in-out infinite}
+
 /* the last page: a choice */
 .choices{position:relative;margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:2.6cqw}
 .choices .again{margin-top:0}
@@ -362,6 +403,53 @@ body.ended{--tint:#000}
   </div>
 </section>
 
+<!-- ===== Don't let go: rain, photos, a letter ===== -->
+<section class="keep" id="keep" aria-hidden="true">
+  <p class="keep-line">every memory we made</p>
+  <div class="drift"><img src="media/memory-1.jpg" alt="The two of us in the afternoon sun"><span>sun in our eyes</span></div>
+  <div class="drift"><img src="media/memory-2.jpg" alt="Brian smiling while I give a thumbs up"><span>thumbs up, always</span></div>
+  <div class="drift"><img src="media/memory-3.jpg" alt="Brian tipping his cap and laughing"><span>the faces we pulled</span></div>
+  <div class="env-box" id="envBox">
+    <div class="env" id="env" role="button" tabindex="0" aria-label="Open the envelope">
+      <div class="env-back"></div>
+      <div class="letter">
+        <span class="l" style="--d:.1s">Brian,</span>
+        <span class="l" style="--d:.5s">I remember all of it…</span>
+      </div>
+      <div class="pocket">Brian</div>
+      <div class="flap"></div>
+      <i class="seal"></i>
+    </div>
+    <p class="tap-hint" id="envHint">tap to open your letter</p>
+  </div>
+  <div class="bigletter" id="bigLetter" aria-hidden="true">
+    <div class="paper">
+      <span class="to pl" style="--d:.2s">Brian,</span>
+      <p class="pl" style="--d:1s">I remember all of it. Every laugh, every afternoon in the sun, every silly face we pulled. Those memories are mine, and I'm keeping every one of them.</p>
+      <p class="pl" style="--d:2.6s">We haven't made it to the ending we really wanted. Not yet.</p>
+      <p class="pl strong" style="--d:4s">But if a relationship really wants to work out, two people have to learn and unlearn their habits. Both of us, not just one.</p>
+      <p class="pl" style="--d:5.8s">And I know you can do it. You're so much better than me, even if you don't see it yet.</p>
+      <p class="pl" style="--d:7.4s">So if you're not letting go, then let's grow. Together, this time.</p>
+      <span class="from pl" style="--d:8.8s">always, me</span>
+      <button class="keepgo pl" id="keepGo" style="--d:9.8s">Read it again</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Let go: all three photos behind glass, then it breaks ===== -->
+<section class="goodbye" id="goodbye" aria-hidden="true">
+  <div>
+    <p class="kicker">every memory we made</p>
+    <div class="trio"><div class="trio-in">
+      <img src="media/memory-3.jpg" alt="Brian tipping his cap and laughing, next to me pulling a face">
+      <img src="media/memory-2.jpg" alt="Brian smiling while I give a thumbs up">
+      <img src="media/memory-1.jpg" alt="The two of us in the afternoon sun">
+    </div></div>
+    <h2>and now, I let them go</h2>
+    <p class="tap">tap the glass</p>
+  </div>
+</section>
+
 <!-- ===== The book ===== -->
 <main class="stage" id="stage" aria-hidden="true">
   <div class="topbar"><span>The Chapters We Kept</span><button class="music" id="music" hidden>♫ Music</button></div>
@@ -409,32 +497,6 @@ body.ended{--tint:#000}
           <span class="v" style="--d:9.6s">you would change.</span>
         </div>
       </div>
-      <div class="face back"><div class="note">There's something I never sent you.</div><div class="ornament"></div></div>
-    </div>
-
-    <!-- A message, in an envelope -->
-    <div class="leaf">
-      <div class="face front">
-        <h2>A message for you</h2>
-        <div class="env" id="env" role="button" tabindex="0" aria-label="Open the envelope">
-          <div class="env-back"></div>
-          <div class="letter">
-            <span class="l" style="--d:.3s">Brian,</span>
-            <span class="l x" style="--d:1s">I miss you.</span>
-            <span class="l x" style="--d:2.1s">Was any of it real?</span>
-            <span class="l x" style="--d:3.2s">Please just call me.</span>
-            <span class="l x" style="--d:4.3s">I'm fine, honestly.</span>
-            <span class="l" style="--d:5.6s">I hope you're happy.</span>
-            <span class="l" style="--d:6.6s">I really do.</span>
-            <i class="stain"></i><i class="stain two"></i>
-          </div>
-          <div class="pocket">Brian</div>
-          <div class="flap"></div>
-          <i class="seal"></i>
-        </div>
-        <p class="tap-hint" id="envHint">tap the envelope to open it</p>
-        <p>Written a hundred times. Never sent.</p>
-      </div>
       <div class="face back"><div class="note">Then, without warning, you went quiet.</div><div class="ornament"></div></div>
     </div>
 
@@ -461,8 +523,8 @@ body.ended{--tint:#000}
       <div class="face front">
         <h2>The Blur</h2>
         <div class="reels">
-          <div class="reel"><video src="media/blur-1.mp4" muted loop playsinline preload="metadata" aria-label="A blurred video memory"></video></div>
-          <div class="reel"><video src="media/blur-2.mp4" muted loop playsinline preload="metadata" aria-label="A blurred video memory"></video></div>
+          <div class="reel"><video src="media/blur-1.mp4" muted loop playsinline preload="none" aria-label="A blurred video memory"></video></div>
+          <div class="reel"><video src="media/blur-2.mp4" muted loop playsinline preload="none" aria-label="A blurred video memory"></video></div>
         </div>
         <p>These still move, but I can't see you clearly anymore. Maybe that's mercy. Maybe that's just what time does.</p>
       </div>
@@ -541,8 +603,8 @@ body.ended{--tint:#000}
 <section class="farewell" id="farewell" aria-hidden="true">
   <div class="inner">
     <p class="kicker">the last page</p>
-    <h1>Nothing but the best.</h1>
-    <p>It hurts to write this, Brian. But wherever your next chapter takes you, even if I'm not in it, I wish you nothing but the best: good days, open doors, real peace, and someone who sees the gold in you the way I did.</p>
+    <h1>Nothing but the very best.</h1>
+    <p>I remember all the memories we made, Brian. Even if we didn't make it to the end we really wanted, I still wish you nothing but the very best. Go make me proud, and be the person I always knew you could be. We didn't make it together, but I know you can make it on your own.</p>
     <span class="bye">goodbye, Brian</span>
     <button class="again" id="again">Read it again</button>
   </div>
@@ -635,7 +697,7 @@ body.ended{--tint:#000}
   /* the silk page folds in half, crumples into a ball and is thrown in the bin */
   const sheet = $('#sheet'), bin = $('#bin');
   let opened = false;
-  function openBook(withMusic) {
+  function openBook(withMusic, instant) {
     if (opened) return; opened = true;
     if (withMusic) { startMusic(); ctx(); }
     const showBook = () => {
@@ -645,7 +707,7 @@ body.ended{--tint:#000}
       setTimeout(() => $('#cKeep').focus({ preventScroll: true }), 1800);
       setTimeout(() => { silkOn = false; }, 1300);
     };
-    if (reduce) return showBook();
+    if (reduce || instant) return showBook();
     const b = bin.getBoundingClientRect();
     sheet.style.setProperty('--bx', (b.left + b.width / 2 - innerWidth / 2) + 'px');
     sheet.style.setProperty('--by', (innerHeight / 2 - 34 - b.height * .62) + 'px');
@@ -660,13 +722,30 @@ body.ended{--tint:#000}
   let revealTimer;
   $('#pull').addEventListener('click', () => openBook(true));
   // Don't let go: the book of memories opens. Let go: everything shatters.
+  const hideChoice = () => { const ch = $('#choice'); ch.classList.remove('in'); ch.classList.add('gone'); ch.setAttribute('aria-hidden', 'true'); };
+  const showScene = (el) => { el.classList.add('in'); el.removeAttribute('aria-hidden'); };
+  // Don't let go: the rain gets heavy, the photos drift past, then the envelope
   $('#cKeep').addEventListener('click', () => {
-    const ch = $('#choice'); ch.classList.remove('in'); ch.classList.add('gone'); ch.setAttribute('aria-hidden', 'true');
-    sPaper();
-    setTimeout(() => { const st = $('#stage'); st.classList.add('in'); st.removeAttribute('aria-hidden'); }, 600);
+    hideChoice(); sPaper(); rainLevel = 1.7;
+    setTimeout(() => showScene($('#keep')), 500);
+    setTimeout(() => { $('#envBox').classList.add('show'); setTimeout(() => $('#env').focus({ preventScroll: true }), 1200); }, reduce ? 500 : 9800);
   });
-  $('#cLetGo').addEventListener('click', (e) => letGo(e, $('#choice')));
-  $('#skip').addEventListener('click', () => openBook(false));
+  $('#keepGo').addEventListener('click', () => location.reload());
+  // Let go: all three photos behind glass, then the glass breaks
+  $('#cLetGo').addEventListener('click', () => {
+    hideChoice();
+    const g = $('#goodbye');
+    setTimeout(() => showScene(g), 500);
+    let broke = false;
+    const breakIt = (ev) => {
+      if (broke) return; broke = true;
+      const r = g.querySelector('.trio').getBoundingClientRect();
+      letGo(ev && ev.clientX ? ev : { clientX: r.left + r.width * .55, clientY: r.top + r.height * .45 }, g);
+    };
+    g.addEventListener('click', breakIt);
+    setTimeout(breakIt, reduce ? 800 : 5200);
+  });
+  $('#skip').addEventListener('click', () => openBook(false, true));
   // swiping the silk works too
   let ix0 = null, iy0 = 0;
   sheet.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; ix0 = e.clientX; iy0 = e.clientY; });
@@ -704,7 +783,7 @@ body.ended{--tint:#000}
 
   /* ---------- the book: real 3D page turns ---------- */
   const book = $('#book'), leaves = [...book.querySelectorAll('.leaf')], N = leaves.length;
-  const labels = ['The Chapters We Kept', 'The beautiful moments', 'What you promised', 'A message for you', 'The Quiet Year', 'The Blur', 'The Glass', 'Gold in the Cracks', 'Letting Go'];
+  const labels = ['The Chapters We Kept', 'The beautiful moments', 'What you promised', 'The Quiet Year', 'The Blur', 'The Glass', 'Gold in the Cracks', 'Letting Go'];
   const goldLeaf = leaves.findIndex((l) => l.querySelector('#gold'));
   const dots = $('#dots'); leaves.forEach(() => dots.appendChild(document.createElement('i')));
   let cur = 0, lastTurn = 0;
@@ -812,6 +891,12 @@ body.ended{--tint:#000}
     setTimeout(() => flashback(() => {
       env.classList.add('rise');
       setTimeout(() => { env.classList.add('out'); sPaper(); }, reduce ? 0 : 850);
+      setTimeout(() => {
+        $('#envBox').classList.add('done');
+        $('#keep').classList.add('reading');
+        const bl = $('#bigLetter'); bl.classList.add('in'); bl.removeAttribute('aria-hidden');
+        rainLevel = .6;
+      }, reduce ? 0 : 2300);
     }), reduce ? 0 : 650);
   }
   env.addEventListener('click', openEnv);
